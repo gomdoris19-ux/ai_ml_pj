@@ -1,0 +1,125 @@
+# 권투 펀치 분류 (Boxing Punch Recognition)
+
+카메라 하나로 찍은 섀도복싱 영상에서 MediaPipe 3D 키포인트를 뽑아 펀치 종류를 분류하고,
+펀치별 횟수와 콤비네이션을 기록한다. (인공지능과 머신러닝 기말 프로젝트, 20195340 김민)
+
+| 클래스 | 정답 기준 (오른손잡이 orthodox 기준) |
+|---|---|
+| `jab` | 앞손을 곧게 뻗고 바로 돌아옴. 어깨는 거의 안 돎 |
+| `cross` | 뒷손을 곧게 뻗음. 허리와 뒷어깨가 크게 돌고 뒷발 뒤꿈치가 들림 |
+| `hook` | 팔꿈치를 90° 정도 굽힌 채 옆에서 수평으로 휘두름 |
+| `uppercut` | 무릎을 굽혔다 펴며 아래에서 위로 올려 침 |
+| `guard` | 펀치 사이의 가드 자세 (펀치는 약 0.3초인데 창은 1초라, 창 대부분이 가드 자세이기 때문에 추가) |
+
+## 1. 설치 (Python 3.10)
+
+```bash
+# mediapipe 0.10.21 은 Python 3.13 이상을 지원하지 않으므로 3.10 을 쓴다
+uv venv .venv --python 3.10
+uv pip install -r requirements.txt --python .venv
+# 또는: python -m venv .venv  →  .venv\Scripts\activate  →  pip install -r requirements.txt
+```
+
+아래 명령은 모두 프로젝트 폴더에서 가상환경의 python 으로 실행한다 (Windows: `.venv\Scripts\python.exe`).
+
+## 2. 재실행 순서 (p1 → p1_2 → p2 → p3 → p4)
+
+GitHub 에는 영상이 없고 키포인트(`data/raw_keypoints/`)와 라벨(`data/annotations/`, `data/sources.csv`)이 있으므로
+**p1_2 부터** 다시 실행하면 결과를 재현할 수 있다. (p1 은 영상이 있을 때만)
+
+```bash
+python scripts/p1_create_raw_keypoints.py         # (영상이 있을 때만) sources.csv 의 영상 → data/raw_keypoints/*.npz
+python scripts/p1_2_post_processing.py            # 보간·30fps·정규화·좌우반전·yaw 정렬 + 펀치 구간 자동 검출
+python scripts/p2_create_dataset.py --exp main --processed interp_resample_scale_mirror_yaw
+python scripts/p3_train_mlp.py --exp main --cv     # 학습 + 사람 단위 5-fold
+python scripts/p4_predict.py --exp main            # 테스트 영상 예측, 혼동 행렬, 타임라인, 오버레이 영상
+```
+
+실험 전체(E0~E8)를 한 번에 다시 돌리려면:
+
+```bash
+python run_experiments.py              # results/experiments.csv 갱신
+python run_experiments.py --list       # 실험 목록과 설정 보기
+```
+
+## 3. 학습 명령
+
+```bash
+# 베이스라인 (원본 ActionMLP, raw 99차원, 4클래스, 영상 라벨) — 최종 모델과 비교용
+python scripts/p2_create_dataset.py --exp E0 --source raw --labels video
+python scripts/p3_train_mlp.py --exp E0 --cv
+
+# 최종 모델 (설정은 실험 결과로 정함 → 아래 결과 요약 참고)
+python scripts/p2_create_dataset.py --exp E6 --processed interp_resample_scale_mirror_yaw --features shoulder
+python scripts/p3_train_mlp.py --exp E6 --model mlp --cv
+```
+
+주요 옵션: `p3 --model mlp|cnn|gru`, `--cv`, `--class-weight`, `p2 --features raw|shoulder`, `--labels video|punch`.
+결과는 `results/<exp>/` (metrics.json, confusion_matrix.png, learning_curve.png), 모델은 `checkpoints/<exp>.pth`.
+
+## 4. 데모 실행
+
+```bash
+# 테스트 영상 전체 (split=test)
+python scripts/p4_predict.py --exp E6
+# 콤비네이션 데모 영상: 수동 정답(start,end,label 초 단위)을 주면 틀린 순간을 빨간 테두리로 표시
+python scripts/p4_predict.py --exp E6 --ids combo_demo --gt data/annotations/combo_demo.csv
+```
+
+출력 (`results/<exp>/test/`): `<id>_overlay.mp4`(원본 영상 + 2D 뼈대 + 예측 라벨 + 확신도 막대 + 펀치 횟수,
+틀리면 빨간 테두리), `<id>_timeline.png`(정답·예측·확신도), `confusion_*.png`, `test_metrics.json`, `per_video.csv`.
+오버레이 영상은 원본 영상이 있어야 만들어진다 (영상은 GitHub 에 올리지 않음).
+
+## 5. 결과 요약
+
+> 실제 데이터로 실험한 뒤 채운다. (`results/experiments.csv`)
+
+| 실험 | 바꾼 것 | 검증 정확도 (5-fold) | macro-F1 | 테스트 |
+|---|---|---|---|---|
+| E0 | 원본 베이스라인 | | | |
+| … | | | | |
+| 최종 | | | | |
+
+## 데이터
+
+- `data/sources.csv`: 영상별 메타데이터 `video_id, file, url, class, person, stance, view, place, date, split, t_start, t_end, note`
+  - `split`: `trainval`(학습·검증) / `test`(학습에 없는 사람·장소·날짜) / `demo`(콤비네이션 데모)
+  - `t_start, t_end`: YouTube 강습 영상에서 섀도복싱 구간만 쓸 때 (초)
+- 학습·검증: YouTube 강습·섀도복싱 영상만 (영상마다 다른 사람, 출처 URL 기록)
+- 테스트: 본인을 집에서 직접 촬영 (세션 2개: 다른 날·다른 옷). 학습에 없는 사람·장소·세션이라 독립적이다
+- **사람 단위 분할**: 한 사람의 영상은 train / val / test 중 한 곳에만 들어간다 (p2 가 겹치면 오류로 멈춤).
+- 펀치 구간 라벨: p1_2 가 `data/annotations/<id>_auto.csv` 를 자동으로 만들고, 사람이 고친 `<id>.csv` 가 있으면 그것을 쓴다.
+
+## 전처리 (p1_2) — 각 단계가 해결하는 문제
+
+| 단계 | 문제 | 해결 | 끄는 플래그 |
+|---|---|---|---|
+| 보간·자르기 | 빠른 팔 동작에서 몇 프레임씩 미검출. 원본은 빠진 프레임을 그냥 이어 붙여 창 안에서 시간이 튐 | 0.3초 이하 미검출은 선형 보간, 그보다 길면 잘라서 구간을 나눔 (창은 구간 안에서만) | `--no-interp` |
+| 30fps 리샘플 | 30fps·60fps 영상이 섞여 같은 30프레임 창이 1초/0.5초로 달라짐 | 타임스탬프로 1/30초 간격 재샘플링 | `--no-resample` |
+| 크기 정규화 | 키·카메라 거리에 따라 좌표 크기가 다름 | 골반 중심 원점, 몸통 길이로 나눔 (어깨 폭은 펀치 때 변하므로 쓰지 않음) | `--no-scale` |
+| southpaw 반전 | 왼손잡이는 앞손·뒷손이 거울처럼 바뀜 | x 반전 + 좌우 랜드마크 교환 | `--no-mirror` |
+| yaw 정렬 | 정면·45°·측면에 따라 좌표가 돌아감 | 영상별 골반선 방향 중앙값으로 **한 번만** 회전 (프레임마다 돌리면 어깨 회전 단서가 사라짐) | `--no-yaw` |
+| 펀치 구간 검출 | 창 라벨을 붙이려면 펀치 시점이 필요 | 손목이 가드 위치에서 벗어난 거리/어깨 폭 신호의 피크 (`find_peaks`) | `--no-annotate` |
+
+## 폴더 구조
+
+```
+scripts/   p1_create_raw_keypoints.py  p1_2_post_processing.py  p2_create_dataset.py
+           p3_train_mlp.py  p4_predict.py  common.py(공통 함수)
+utils/     viser_test.py (원본 3D 시각화)
+tools/     make_synthetic_data.py (파이프라인 확인용 가짜 데이터 — 보고서에 쓰지 않음)
+           screen_candidates.py (YouTube 후보 영상에서 쓸 구간 자동 제안 → results/screening/)
+data/      sources.csv  raw_keypoints/  annotations/   (videos/, processed/, dataset/ 는 올리지 않음)
+results/   experiments.csv  <exp>/...
+checkpoints/  <exp>.pth
+docs/      진행기록.md (실험·결정 기록)
+```
+
+## 파이프라인 확인 (가짜 데이터)
+
+실제 영상 없이 코드가 끝까지 도는지 확인하는 용도. 결과는 `data_synthetic/` 에만 쓰고 보고서에 쓰지 않는다.
+
+```bash
+python tools/make_synthetic_data.py
+python run_experiments.py --data data_synthetic --no-cv --with-test
+```

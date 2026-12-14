@@ -28,4 +28,9 @@ data/annotations/plots/
 data_synthetic/
 
 # ---- 개인 작업 메모 ----
-PROMPT_진행.md
+PROMPT_*.md
+
+# ---- 후보 선별 도구의 중간 산출물 ----
+# frames/: YouTube 영상 캡처 (저작권 — 확인용으로만 쓰고 올리지 않음), cache/: 다시 만들 수 있는 선별 키포인트
+results/screening/frames/
+results/screening/cache/

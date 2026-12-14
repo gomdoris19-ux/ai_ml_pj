@@ -1,0 +1,28 @@
+﻿video_id,file,url,class,person,stance,view,place,date,split,t_start,t_end,note
+# 예시 줄: video_id 가 #으로 시작하는 줄은 무시된다. 실제 영상을 넣을 때 아래 형식을 따라 쓴다.
+# jab_yt01,videos/jab_yt01.mp4,https://www.youtube.com/watch?v=XXXX,jab,yt_coachA,orthodox,front,gym,2024-05-01,trainval,12.0,48.5,강습 영상 중 섀도복싱 구간만
+# ---- 혼자 촬영 (docs/촬영목록.md). 찍은 뒤 t_start·t_end·date 를 채우고 맨 앞 # 을 지운다 ----
+# R0 시험 촬영: 검출률 확인용. 확인 후 다시 # 을 붙인다 (테스트에 넣지 않음)
+#jab_me_r0,videos/R0_test.mp4,,jab,me,orthodox,front,home,,test,,,시험 촬영
+# R1 세션1 front (집)
+#jab_me_s1_front,videos/R1_s1_home_front.mp4,,jab,me,orthodox,front,home,,test,,,세션1 15번+잽잽2
+#cross_me_s1_front,videos/R1_s1_home_front.mp4,,cross,me,orthodox,front,home,,test,,,세션1 15번
+#hook_me_s1_front,videos/R1_s1_home_front.mp4,,hook,me,orthodox,front,home,,test,,,세션1 앞손8 뒷손8
+#uppercut_me_s1_front,videos/R1_s1_home_front.mp4,,uppercut,me,orthodox,front,home,,test,,,세션1 앞손8 뒷손8
+# R2 세션1 side (집)
+#jab_me_s1_side,videos/R2_s1_home_side.mp4,,jab,me,orthodox,side,home,,test,,,세션1 15번+잽잽2
+#cross_me_s1_side,videos/R2_s1_home_side.mp4,,cross,me,orthodox,side,home,,test,,,세션1 15번
+#hook_me_s1_side,videos/R2_s1_home_side.mp4,,hook,me,orthodox,side,home,,test,,,세션1 앞손8 뒷손8
+#uppercut_me_s1_side,videos/R2_s1_home_side.mp4,,uppercut,me,orthodox,side,home,,test,,,세션1 앞손8 뒷손8
+# R3 세션2 45 (집. 다른 방·조명이면 note 에 적기)
+#jab_me_s2_45,videos/R3_s2_45.mp4,,jab,me,orthodox,45,home,,test,,,세션2 15번+잽잽2
+#cross_me_s2_45,videos/R3_s2_45.mp4,,cross,me,orthodox,45,home,,test,,,세션2 15번
+#hook_me_s2_45,videos/R3_s2_45.mp4,,hook,me,orthodox,45,home,,test,,,세션2 앞손8 뒷손8
+#uppercut_me_s2_45,videos/R3_s2_45.mp4,,uppercut,me,orthodox,45,home,,test,,,세션2 앞손8 뒷손8
+# R4 세션2 southpaw front
+#jab_me_s2_southpaw,videos/R4_s2_southpaw.mp4,,jab,me,southpaw,front,home,,test,,,세션2 15번+잽잽2
+#cross_me_s2_southpaw,videos/R4_s2_southpaw.mp4,,cross,me,southpaw,front,home,,test,,,세션2 15번
+#hook_me_s2_southpaw,videos/R4_s2_southpaw.mp4,,hook,me,southpaw,front,home,,test,,,세션2 앞손8 뒷손8
+#uppercut_me_s2_southpaw,videos/R4_s2_southpaw.mp4,,uppercut,me,southpaw,front,home,,test,,,세션2 앞손8 뒷손8
+# R5 데모 콤비네이션 (정답: data/annotations/combo_demo.csv)
+#combo_demo,videos/R5_demo.mp4,,combo,me,orthodox,front,home,,demo,,,순서표대로
