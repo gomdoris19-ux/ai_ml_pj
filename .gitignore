@@ -1,0 +1,31 @@
+# ---- 가상환경 / 캐시 ----
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# ---- 영상: GitHub에 올리지 않는다 (가이드 필수 요구사항) ----
+# 원본 영상(직접 촬영, YouTube 다운로드)과 p4 데모·오버레이 영상 모두 제외.
+# 올리는 것은 코드, 학습된 모델(checkpoints/), 키포인트(data/raw_keypoints/), 라벨(data/annotations/, data/sources.csv), 결과 그림·지표(results/)
+data/videos/
+data/raw_videos/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.m4v
+
+# ---- 재생성 가능한 중간 산출물 ----
+# p1_2, p2를 다시 실행하면 똑같이 만들어지므로 올리지 않는다 (README 재실행 순서 참고).
+data/processed/
+data/dataset/
+data/annotations/plots/
+
+# ---- 파이프라인 확인용 가짜 데이터 (보고서에 쓰지 않음) ----
+data_synthetic/
+
+# ---- 개인 작업 메모 ----
+PROMPT_진행.md

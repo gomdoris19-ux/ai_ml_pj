@@ -1,0 +1,12 @@
+# Python 3.10 (mediapipe 0.10.21 does not support 3.13+)
+mediapipe==0.10.21
+numpy<2
+scipy
+matplotlib
+torch
+opencv-contrib-python<4.12
+pytubefix==11.3.0
+# 원본 베이스라인 코드가 import 하는데 빠져 있던 패키지
+pandas
+tqdm
+viser
