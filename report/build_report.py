@@ -103,7 +103,7 @@ def thanks(deck, s):
     text(s, 60, 190, 600, 70, "감사합니다", size=44, bold=True, color=WHITE, margin=0)
     text(s, 60, 262, 600, 30, "Thank you", size=18, color=ACCENT, bold=True, margin=0)
     text(s, 60, 440, 840, 40, [[("코드 · 모델 · 결과   ", {"color": RGBColor(0x9A, 0xA5, 0xB8)}),
-                                ("GitHub 주소 (제출 전 기입)", {"color": WHITE, "bold": True})]], size=13, margin=0)
+                                ("https://github.com/gomdoris19-ux/ai_ml_pj", {"color": WHITE, "bold": True})]], size=13, margin=0)
     for i, c in enumerate(CLS):
         x = 640 + i * 56
         circle(s, x + 8, 200, 34, ACCENT if i else RGBColor(0x6B, 0x78, 0x93), str(i), size=12)

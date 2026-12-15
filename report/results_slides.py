@@ -261,7 +261,7 @@ def s_repro(deck, S):
     sl = deck.slide(SEC4, "재현성: README 만 보고 p1_2 부터 다시 실행")
     text(sl, LEFT, CONTENT_TOP, 430, 120, [
         ("GitHub 레포", {"bold": True, "color": BLUE, "size": 14}),
-        ("주소: (제출 전 Public 전환 후 기입)", {"size": 12, "color": WARN}),
+        ("주소: https://github.com/gomdoris19-ux/ai_ml_pj", {"size": 12, "bold": True, "color": INK}),
         ("올린 것: 코드 · 학습된 모델(checkpoints/) · 키포인트(data/raw_keypoints/) · 라벨(data/annotations/, sources.csv) · 결과 그림·지표 · README · requirements.txt", {"size": 12}),
         ("올리지 않은 것: 원본·데모 영상, YouTube 화면 캡처 (.gitignore)", {"size": 12}),
     ])
