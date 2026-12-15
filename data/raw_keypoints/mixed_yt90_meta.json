@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 636,
+  "height": 360,
+  "n_frames": 650,
+  "n_frames_reported": 8965,
+  "n_detected": 650,
+  "detection_rate": 1.0,
+  "duration_s": 21.688333333333333,
+  "t_start": 245.8,
+  "t_end": 267.5,
+  "video_id": "mixed_yt90",
+  "video_path": "videos\\candidates\\ZmxyguvPwlo.mp4",
+  "url": "https://www.youtube.com/watch?v=ZmxyguvPwlo",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt90",
+    "file": "videos/candidates/ZmxyguvPwlo.mp4",
+    "url": "https://www.youtube.com/watch?v=ZmxyguvPwlo",
+    "class": "mixed",
+    "person": "yt_expertboxing",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "home",
+    "date": "",
+    "split": "trainval",
+    "t_start": "245.8",
+    "t_end": "267.5",
+    "note": "어퍼컷 강습 → 프레임으로 수정 (feet_out)"
+  }
+}

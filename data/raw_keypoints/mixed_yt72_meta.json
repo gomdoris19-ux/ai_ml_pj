@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 854,
+  "height": 480,
+  "n_frames": 360,
+  "n_frames_reported": 10278,
+  "n_detected": 360,
+  "detection_rate": 1.0,
+  "duration_s": 12.0,
+  "t_start": 120.4,
+  "t_end": 132.4,
+  "video_id": "mixed_yt72",
+  "video_path": "videos\\candidates\\XTx2b53C9Xg.mp4",
+  "url": "https://www.youtube.com/watch?v=XTx2b53C9Xg",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt72",
+    "file": "videos/candidates/XTx2b53C9Xg.mp4",
+    "url": "https://www.youtube.com/watch?v=XTx2b53C9Xg",
+    "class": "mixed",
+    "person": "yt_xtx2",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "120.4",
+    "t_end": "132.4",
+    "note": "훅 강습 → 프레임으로 수정 (feet_out)"
+  }
+}

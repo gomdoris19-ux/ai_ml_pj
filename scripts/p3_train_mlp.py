@@ -9,6 +9,8 @@
   - 시계열 모델 2개 (--model cnn | gru). 펀치가 창 안 어디에 있든 같은 특징을 잡도록
     (MLP 는 펀치 시점이 창 안에서 밀리면 다른 입력으로 본다)
   - --cv: 사람 단위 k-fold (p2 의 fold 열). 검증 사람이 적어 분할 하나의 결과가 흔들리므로 평균±표준편차로 비교
+          fold 마다 epoch 는 고정(마지막)으로 쓴다. 검증 fold 로 최고 epoch 를 고르면 CV 점수가 부풀려지기 때문
+  - --final: trainval 전체로 다시 학습한 최종 모델 checkpoints/<exp>_final.pth (테스트 평가는 이 모델로)
   - --class-weight: guard 창이 많아 펀치 recall 이 낮을 때 쓰는 클래스 가중치 (실험용, 기본 꺼짐)
   - --standardize: 학습 데이터 평균·표준편차로 특징 표준화 (실험용, 기본 꺼짐)
   - 출력: results/<exp>/metrics.json, confusion_matrix.png, learning_curve.png, val_predictions.csv
@@ -140,11 +142,18 @@ def predict_proba(model, X, device, mean=None, std=None, batch=256):
     return np.concatenate(out) if out else np.zeros((0, 0))
 
 
-def train_one(X_train, y_train, X_val, y_val, args, n_classes, device, log_prefix=""):
-    """원본 p3 학습 루프 + 기록. 반환: (best state_dict, history, best_epoch, mean, std)"""
+def train_one(X_train, y_train, X_val, y_val, args, n_classes, device, log_prefix="", select="best"):
+    """원본 p3 학습 루프 + 기록. 반환: (model, history, 쓴 epoch, mean, std)
+
+    select="best": 원본처럼 검증 정확도가 가장 높은 epoch 의 가중치 (기본 분할 학습, p4 용 모델)
+    select="last": 마지막 epoch 의 가중치. k-fold 에서 쓴다 — 점수를 매길 검증 fold 로 epoch 까지 고르면
+                   그 fold 를 학습 결정에 한 번 쓴 셈이라 CV 점수가 실제보다 높게 나온다.
+    X_val 이 None 이면 검증 없이 학습만 한다 (trainval 전체 재학습)."""
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     mean = std = None
+    if X_val is None:
+        X_val, y_val = X_train[:0], y_train[:0]
     if args.standardize:
         mean, std = standardize_stats(X_train)
         X_train = (X_train - mean) / std
@@ -197,10 +206,13 @@ def train_one(X_train, y_train, X_val, y_val, args, n_classes, device, log_prefi
         if not args.quiet:
             print(f"{log_prefix}Epoch {epoch + 1:02d}/{args.epochs} | Train Loss: {tl:.4f} | Train Acc: {ta:.3f} | "
                   f"Val Loss: {vl:.4f} | Val Acc: {va:.3f}")
-        if va > best_val_acc:
+        if select == "best" and len(val_ds) and va > best_val_acc:
             best_val_acc, best_epoch = va, epoch + 1
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
-    model.load_state_dict(best_state)
+    if best_state is not None:
+        model.load_state_dict(best_state)
+    else:
+        best_epoch = args.epochs
     return model, hist, best_epoch, mean, std
 
 
@@ -267,6 +279,8 @@ def main(argv=None):
     ap.add_argument("--standardize", action="store_true")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--quiet", action="store_true", help="epoch 별 출력 생략")
+    ap.add_argument("--final", action="store_true",
+                    help="trainval 전체로 다시 학습해 checkpoints/<exp>_final.pth 저장 (테스트 평가용 최종 모델)")
     ap.add_argument("--threads", type=int, default=1,
                     help="CPU 스레드 수. 모델·배치가 작아 1 이 가장 빠름 (6 스레드는 동기화 비용으로 약 3배 느렸음)")
     args = ap.parse_args(argv)
@@ -325,18 +339,20 @@ def main(argv=None):
             tr, va = folds != f, folds == f
             if va.sum() == 0:
                 continue
-            mf, h, be, mu, sd = train_one(Xtv[tr], ytv[tr], Xtv[va], ytv[va], args, len(labels), device)
+            mf, h, be, mu, sd = train_one(Xtv[tr], ytv[tr], Xtv[va], ytv[va], args, len(labels), device,
+                                          select="last")
             mv = [meta_tv[i] for i in np.flatnonzero(va)]
             m, pr, pd_ = evaluate(mf, Xtv[va], ytv[va], mv, labels, device, mu, sd)
             fold_ms.append({"fold": f, "accuracy": m["accuracy"], "macro_f1": m["macro_f1"], "n_val": int(va.sum()),
                             "best_epoch": be, "train_acc": h["train_acc"][be - 1],
+                            "val_acc_best_epoch": float(max(h["val_acc"])),      # 참고용 (epoch 를 fold 로 골랐다면)
                             "persons": sorted({r["person"] for r in mv})})
             all_true.extend(ytv[va].tolist())
             all_pred.extend(pd_.tolist())
             all_prob.extend(pr.tolist())
             all_meta.extend(mv)
             print(f"  fold {f}: acc {m['accuracy']:.3f}, macro-F1 {m['macro_f1']:.3f} (n={int(va.sum())}, "
-                  f"best epoch {be})")
+                  f"epoch {be}, 참고: fold 로 고른 최고 epoch acc {max(h['val_acc']):.3f})")
         cm = confusion_matrix(all_true, all_pred, len(labels))
         pooled = metrics_from_cm(cm, labels)
         pooled["by_view"] = group_accuracy(all_true, all_pred, [r["view"] for r in all_meta])
@@ -351,6 +367,19 @@ def main(argv=None):
         write_predictions(res_dir / "cv_predictions.csv", all_meta, all_true, all_pred, np.array(all_prob), labels)
         print(f"CV: acc {np.mean(accs):.3f}±{np.std(accs):.3f}, macro-F1 {np.mean(f1s):.3f}±{np.std(f1s):.3f}, "
               f"가장 많이 헷갈린 쌍: {pooled['top_confused']}")
+
+    # --- trainval 전체로 다시 학습 (테스트 평가용 최종 모델). 검증 데이터가 없으므로 epoch 는 고정 (--epochs 의 마지막)
+    if args.final:
+        Xtv, ytv = np.load(ds_dir / "X_trainval.npy"), np.load(ds_dir / "y_trainval.npy")
+        mf, h, be, mu, sd = train_one(Xtv, ytv, None, None, args, len(labels), device, select="last")
+        fpath = paths["checkpoints"] / f"{args.exp}_final.pth"
+        torch.save({"state_dict": mf.state_dict(), "model": args.model, "seq_len": Xtv.shape[1],
+                    "feat_dim": Xtv.shape[2], "labels": labels, "mean": mu, "std": sd,
+                    "dataset_config": ds_cfg, "train_args": vars(args), "best_epoch": be,
+                    "trained_on": "trainval"}, fpath)
+        metrics["final"] = {"n_trainval": int(len(ytv)), "epochs": be, "train_acc": h["train_acc"][-1],
+                            "checkpoint": str(fpath.relative_to(ROOT)).replace("\\", "/")}
+        print(f"trainval 전체 재학습 ({len(ytv)}창, {be} epoch, train acc {h['train_acc'][-1]:.3f}) → {fpath}")
 
     save_json(metrics, res_dir / "metrics.json")
     print(f"\n저장: {res_dir / 'metrics.json'}, {ckpt_path}")

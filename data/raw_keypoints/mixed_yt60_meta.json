@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 640,
+  "height": 360,
+  "n_frames": 285,
+  "n_frames_reported": 17515,
+  "n_detected": 285,
+  "detection_rate": 1.0,
+  "duration_s": 9.509500000000001,
+  "t_start": 147.3,
+  "t_end": 156.8,
+  "video_id": "mixed_yt60",
+  "video_path": "videos\\candidates\\YbjhcbKa-Gs.mp4",
+  "url": "https://www.youtube.com/watch?v=YbjhcbKa-Gs",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt60",
+    "file": "videos/candidates/YbjhcbKa-Gs.mp4",
+    "url": "https://www.youtube.com/watch?v=YbjhcbKa-Gs",
+    "class": "mixed",
+    "person": "yt_ybjh",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "147.3",
+    "t_end": "156.8",
+    "note": "훅 강습 → 프레임으로 수정"
+  }
+}

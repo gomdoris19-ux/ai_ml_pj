@@ -1,0 +1,33 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1797309277.914652   29368 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797309277.965651   29368 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797309278.852532   11012 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+W0000 00:00:1797309303.701201   23060 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797309303.747291   28528 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+선별할 후보: 2개 (파일 없는 후보는 건너뜀 → --list 로 확인)
+  MV9e-zXA2CM    uppercut              136s det 93% 전신 0% 전환   7 피크  51 → 제안 구간 0
+  LWkQzh7k81s    uppercut              824s det 94% 전신 86% 전환  41 피크 456 → 제안 구간 21  (최고: 289.8~381.4s, 57번)
+
+요약 → D:\김민\인지머\boxing_punch_recognition\results\screening\summary_r2c.csv  (통과 1/2)
+그림 → D:\김민\인지머\boxing_punch_recognition\results\screening/<후보>.png, 확인용 프레임 → D:\김민\인지머\boxing_punch_recognition\results\screening\frames
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1797309453.227662     280 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797309453.269076   30120 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797309453.304015     280 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+선별할 후보: 1개 (파일 없는 후보는 건너뜀 → --list 로 확인)
+  -CVV0mI0VbA    hook                   13s det 100% 전신 100% 전환   0 피크   9 → 제안 구간 0
+
+요약 → D:\김민\인지머\boxing_punch_recognition\results\screening\summary_r2d.csv  (통과 0/1)
+그림 → D:\김민\인지머\boxing_punch_recognition\results\screening/<후보>.png, 확인용 프레임 → D:\김민\인지머\boxing_punch_recognition\results\screening\frames
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1797309461.129677   24068 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797309461.179790   14628 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797309461.213879   31300 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+선별할 후보: 1개 (파일 없는 후보는 건너뜀 → --list 로 확인)
+  -sNqLtGgL_U    hook                  540s det 97% 전신 31% 전환  80 피크 210 → 제안 구간 2  (최고: 395.0~433.4s, 24번)
+
+요약 → D:\김민\인지머\boxing_punch_recognition\results\screening\summary_r2e.csv  (통과 1/1)
+그림 → D:\김민\인지머\boxing_punch_recognition\results\screening/<후보>.png, 확인용 프레임 → D:\김민\인지머\boxing_punch_recognition\results\screening\frames

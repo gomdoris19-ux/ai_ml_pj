@@ -1,0 +1,31 @@
+{
+  "fps": 23.976023976023978,
+  "width": 640,
+  "height": 360,
+  "n_frames": 167,
+  "n_frames_reported": 4709,
+  "n_detected": 167,
+  "detection_rate": 1.0,
+  "duration_s": 6.965291666666666,
+  "t_start": 12.6,
+  "t_end": 19.6,
+  "video_id": "mixed_yt47",
+  "video_path": "videos\\candidates\\AcxR_KsOqbc.mp4",
+  "url": "https://www.youtube.com/watch?v=AcxR_KsOqbc",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt47",
+    "file": "videos/candidates/AcxR_KsOqbc.mp4",
+    "url": "https://www.youtube.com/watch?v=AcxR_KsOqbc",
+    "class": "mixed",
+    "person": "yt_acxr",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "12.6",
+    "t_end": "19.6",
+    "note": "뒷손 훅 강습"
+  }
+}

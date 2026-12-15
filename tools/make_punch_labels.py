@@ -14,7 +14,7 @@
      출력: annotations/<id>_draft.csv
   2) 사람이 그림을 보고 draft 의 label 을 고친다 (빼야 할 피크는 label 을 skip 으로).
      python tools/make_punch_labels.py --set <id> 3=hook 4=hook 7=skip ...   # 번호=라벨 로 고치기
-  3) final: draft → annotations/<id>.csv (skip 제외). p2·p4 는 <id>.csv 를 자동 결과보다 우선 쓴다.
+  3) final: draft → annotations/<id>.csv (skip 은 other 로 남겨 p2 에서 그 창을 버림). p2·p4 는 <id>.csv 를 자동 결과보다 우선 쓴다.
 
 사용 예
   python tools/make_punch_labels.py --draft mixed_yt01 mixed_yt02
@@ -44,7 +44,12 @@ def rule_label(rule, lr):
     return {"straight": "jab" if lr == "lead" else "cross",
             "hook": "hook", "uppercut": "uppercut",
             "lead_hook": "hook" if lr == "lead" else "skip",
-            "jab_rearhook": "jab" if lr == "lead" else "hook"}[rule]
+            "jab_rearhook": "jab" if lr == "lead" else "hook",
+            # 2차 영상에서 추가 (화면 글자·제목으로 손별 펀치가 정해진 구간)
+            "rear_hook": "hook" if lr == "rear" else "skip",              # 뒷손 훅 강의: 앞손은 잽·가드 섞임 → 프레임으로
+            "jab_rearupper": "jab" if lr == "lead" else "uppercut",      # 화면 글자 JAB, REAR UPPER
+            "cross_leadupper": "uppercut" if lr == "lead" else "cross",  # 화면 글자 CROSS, L. UPPER
+            }[rule]
 
 
 COLS = ["idx", "start", "end", "peak", "label", "hand", "lead_rear", "score", "guess", "elbow_deg", "elbow_h", "fist_h"]
@@ -164,9 +169,18 @@ def set_labels(paths, vid, pairs):
 
 
 def final(paths, vid):
-    rows = [r for r in read_csv(paths["annotations"] / f"{vid}_draft.csv") if r["label"] in PUNCH_CLASSES]
+    """draft → <id>.csv. skip 한 피크도 지우지 않고 label=other 로 남긴다.
+    지우면 p2 가 그 구간을 '펀치 없음' 으로 보고 guard 창으로 만들어 버린다 (손짓·틀린 동작이 guard 로 섞임).
+    other 는 학습 클래스가 아니므로 p2 에서 그 펀치가 걸친 창은 버려진다 (p1_2 손 규칙의 other 와 같은 처리)."""
+    rows = []
+    for r in read_csv(paths["annotations"] / f"{vid}_draft.csv"):
+        if r["label"] in PUNCH_CLASSES:
+            rows.append(r)
+        elif r["label"] == "skip":
+            rows.append({**r, "label": "other"})
     write_csv(paths["annotations"] / f"{vid}.csv", rows, ["start", "end", "peak", "label", "hand", "score"])
-    print(f"{vid}: 확정 {len(rows)}개 → annotations/{vid}.csv")
+    n = sum(r["label"] in PUNCH_CLASSES for r in rows)
+    print(f"{vid}: 확정 {n}개 (+ 제외 피크 {len(rows) - n}개는 other) → annotations/{vid}.csv")
 
 
 def main():

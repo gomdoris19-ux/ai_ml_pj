@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 854,
+  "height": 480,
+  "n_frames": 1537,
+  "n_frames_reported": 4140,
+  "n_detected": 1537,
+  "detection_rate": 1.0,
+  "duration_s": 51.233333333333334,
+  "t_start": 16.6,
+  "t_end": 67.8,
+  "video_id": "mixed_yt78",
+  "video_path": "videos\\candidates\\397vpcigFMs.mp4",
+  "url": "https://www.youtube.com/watch?v=397vpcigFMs",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt78",
+    "file": "videos/candidates/397vpcigFMs.mp4",
+    "url": "https://www.youtube.com/watch?v=397vpcigFMs",
+    "class": "mixed",
+    "person": "yt_xtx2",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "16.6",
+    "t_end": "67.8",
+    "note": "어퍼컷 강습 (XTx2 와 같은 강사·체육관) → 프레임으로 수정 (feet_out)"
+  }
+}

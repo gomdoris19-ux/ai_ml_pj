@@ -1,0 +1,31 @@
+{
+  "fps": 29.97,
+  "width": 640,
+  "height": 360,
+  "n_frames": 899,
+  "n_frames_reported": 4963,
+  "n_detected": 899,
+  "detection_rate": 1.0,
+  "duration_s": 29.996663329996665,
+  "t_start": 70.1,
+  "t_end": 100.1,
+  "video_id": "mixed_yt54",
+  "video_path": "videos\\candidates\\NC1s_RwmrX0.mp4",
+  "url": "https://www.youtube.com/watch?v=NC1s_RwmrX0",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt54",
+    "file": "videos/candidates/NC1s_RwmrX0.mp4",
+    "url": "https://www.youtube.com/watch?v=NC1s_RwmrX0",
+    "class": "mixed",
+    "person": "yt_nc1s",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "70.1",
+    "t_end": "100.1",
+    "note": "뒷손 훅 강습 (s0 은 두 번째 사람이 지나가는 앞부분을 잘라 38초부터)"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "fps": 24.0,
+  "width": 640,
+  "height": 360,
+  "n_frames": 428,
+  "n_frames_reported": 19785,
+  "n_detected": 428,
+  "detection_rate": 1.0,
+  "duration_s": 17.833333333333332,
+  "t_start": 633.0,
+  "t_end": 650.8,
+  "video_id": "mixed_yt110",
+  "video_path": "videos\\candidates\\LWkQzh7k81s.mp4",
+  "url": "https://www.youtube.com/watch?v=LWkQzh7k81s",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt110",
+    "file": "videos/candidates/LWkQzh7k81s.mp4",
+    "url": "https://www.youtube.com/watch?v=LWkQzh7k81s",
+    "class": "mixed",
+    "person": "yt_ironboy",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "633.0",
+    "t_end": "650.8",
+    "note": "어퍼컷 섀도복싱 (화면 글자로 손별 펀치: R1 LEAD/REAR UPPER  45s CONTINUOUS UPPERS  R2 JAB·R.UPPER / CROSS·L.UPPER  R3 #2 CROSS·L.UPPER·CROSS)"
+  }
+}

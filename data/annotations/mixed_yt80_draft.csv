@@ -1,0 +1,7 @@
+idx,start,end,peak,label,hand,lead_rear,score,guess,elbow_deg,elbow_h,fist_h
+0,57.867,58.100,58.000,skip,L,lead,0.65,hook,75,-0.18,0.11
+1,60.133,60.500,60.233,skip,R,rear,1.50,hook,75,-0.09,0.25
+2,64.233,64.467,64.333,skip,R,rear,1.13,cross,148,-0.56,-0.92
+3,65.467,66.000,65.600,skip,R,rear,1.15,hook,139,-0.55,-0.86
+4,66.667,67.467,67.067,skip,R,rear,1.09,cross,142,-0.57,-0.90
+5,68.433,68.900,68.833,skip,L,lead,0.92,hook,10,-0.15,0.13

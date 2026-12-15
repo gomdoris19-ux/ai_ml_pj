@@ -1,0 +1,10 @@
+idx,start,end,peak,label,hand,lead_rear,score,guess,elbow_deg,elbow_h,fist_h
+0,189.333,189.367,189.333,uppercut,L,lead,1.33,hook,129,-0.46,-0.66
+1,189.933,190.333,190.000,uppercut,L,lead,2.01,hook,129,-0.19,-0.23
+2,190.767,190.900,190.833,uppercut,L,lead,1.70,hook,131,-0.19,0.06
+3,191.300,191.700,191.367,uppercut,L,lead,2.00,hook,140,-0.04,-0.27
+4,192.800,193.300,193.000,uppercut,L,lead,1.81,hook,140,-0.38,-0.58
+5,193.833,193.867,193.867,uppercut,L,lead,1.58,hook,131,-0.17,0.04
+6,194.200,194.767,194.467,uppercut,L,lead,2.09,jab,148,-0.14,0.02
+7,195.267,195.333,195.300,uppercut,L,lead,2.02,jab,166,-0.61,-1.10
+8,195.800,196.367,196.033,uppercut,L,lead,2.00,jab,153,-0.14,-0.11

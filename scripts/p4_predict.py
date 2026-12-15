@@ -288,15 +288,18 @@ def main():
     ap.add_argument("--no-video", action="store_true", help="오버레이 mp4 를 만들지 않음 (빠름)")
     ap.add_argument("--max-width", type=int, default=960)
     ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--final", action="store_true",
+                    help="p3 --final 로 trainval 전체 재학습한 checkpoints/<exp>_final.pth 를 씀 (출력 폴더 이름 끝에 _final)")
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
 
     paths = get_paths(args.data)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model, ckpt = p3.load_checkpoint(paths["checkpoints"] / f"{args.exp}.pth", device)
+    model, ckpt = p3.load_checkpoint(paths["checkpoints"] / f"{args.exp}{'_final' if args.final else ''}.pth", device)
     ds_cfg = ckpt["dataset_config"]
     labels = ckpt["labels"]
-    out_dir = paths["results"] / args.exp / ("test" if not args.ids and args.split == "test" else "predict")
+    out_dir = paths["results"] / args.exp / (("test" if not args.ids and args.split == "test" else "predict")
+                                             + ("_final" if args.final else ""))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     sources = load_sources(paths["sources"])

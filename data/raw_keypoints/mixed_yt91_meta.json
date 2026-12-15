@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 640,
+  "height": 360,
+  "n_frames": 1151,
+  "n_frames_reported": 16181,
+  "n_detected": 1151,
+  "detection_rate": 1.0,
+  "duration_s": 38.405033333333336,
+  "t_start": 395.0,
+  "t_end": 433.4,
+  "video_id": "mixed_yt91",
+  "video_path": "videos\\candidates\\-sNqLtGgL_U.mp4",
+  "url": "https://www.youtube.com/watch?v=-sNqLtGgL_U",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt91",
+    "file": "videos/candidates/-sNqLtGgL_U.mp4",
+    "url": "https://www.youtube.com/watch?v=-sNqLtGgL_U",
+    "class": "mixed",
+    "person": "yt_snql",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "outdoor",
+    "date": "",
+    "split": "trainval",
+    "t_start": "395.0",
+    "t_end": "433.4",
+    "note": "오른손(뒷손) 훅 강습  야외"
+  }
+}

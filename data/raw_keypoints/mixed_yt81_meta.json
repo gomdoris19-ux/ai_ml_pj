@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 640,
+  "height": 360,
+  "n_frames": 445,
+  "n_frames_reported": 10512,
+  "n_detected": 445,
+  "detection_rate": 1.0,
+  "duration_s": 14.833333333333334,
+  "t_start": 155.6,
+  "t_end": 170.4,
+  "video_id": "mixed_yt81",
+  "video_path": "videos\\candidates\\l7WO09PPFzU.mp4",
+  "url": "https://www.youtube.com/watch?v=l7WO09PPFzU",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt81",
+    "file": "videos/candidates/l7WO09PPFzU.mp4",
+    "url": "https://www.youtube.com/watch?v=l7WO09PPFzU",
+    "class": "mixed",
+    "person": "yt_l7wo",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "155.6",
+    "t_end": "170.4",
+    "note": "뒷손 훅 강습 (s2·s3 샌드백)"
+  }
+}

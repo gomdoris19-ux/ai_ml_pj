@@ -1,0 +1,123 @@
+단계: interp_resample_scale_mirror_yaw  →  D:\김민\인지머\boxing_punch_recognition\data\processed\interp_resample_scale_mirror_yaw
+영상 117개
+  jab_yt01               det 100%  interp   0  drop   0  seg 1  yaw -8.1  punches(auto) 23
+  jab_yt02               det 100%  interp   0  drop   0  seg 1  yaw 22.1  punches(auto) 18
+  jab_yt03               det 100%  interp   0  drop   0  seg 1  yaw 20.7  punches(auto) 10
+  jab_yt04               det 100%  interp   0  drop   0  seg 1  yaw 21.1  punches(auto) 4
+  jab_yt05               det 100%  interp   0  drop   0  seg 1  yaw 22.8  punches(auto) 8
+  jab_yt06               det 100%  interp   0  drop   0  seg 1  yaw 19.3  punches(auto) 6
+  jab_yt07               det 100%  interp   0  drop   0  seg 1  yaw 22.4  punches(auto) 8
+  jab_yt08               det 100%  interp   0  drop   0  seg 1  yaw 22.0  punches(auto) 6
+  cross_yt01             det 100%  interp   0  drop   0  seg 1  yaw -0.3  punches(auto) 13
+  cross_yt02             det 100%  interp   0  drop   0  seg 1  yaw 31.3  punches(auto) 6
+  uppercut_yt01          det 100%  interp   0  drop   0  seg 1  yaw 3.9  punches(auto) 44
+  uppercut_yt02          det 100%  interp   0  drop   0  seg 1  yaw -111.8  punches(auto) 24
+  uppercut_yt03          det 100%  interp   1  drop   0  seg 1  yaw -110.1  punches(auto) 15
+  uppercut_yt04          det 100%  interp   0  drop   0  seg 1  yaw 71.2  punches(auto) 11
+  mixed_yt01             det 100%  interp   0  drop   0  seg 1  yaw 40.3  punches(auto) 13  [manual]
+  mixed_yt02             det 100%  interp   0  drop   0  seg 1  yaw 39.6  punches(auto) 16  [manual]
+  mixed_yt03             det 100%  interp   0  drop   0  seg 1  yaw 40.3  punches(auto) 14  [manual]
+  mixed_yt04             det 100%  interp   0  drop   0  seg 1  yaw -1.5  punches(auto) 9  [manual]
+  mixed_yt05             det 100%  interp   0  drop   0  seg 1  yaw 22.6  punches(auto) 22  [manual]
+  mixed_yt08             det 100%  interp   0  drop   0  seg 1  yaw 16.4  punches(auto) 6  [manual]
+  mixed_yt12             det 100%  interp   0  drop   0  seg 1  yaw -28.9  punches(auto) 39  [manual]
+  mixed_yt13             det 100%  interp   0  drop   0  seg 1  yaw -35.6  punches(auto) 37  [manual]
+  mixed_yt14             det 100%  interp   0  drop   0  seg 1  yaw 37.9  punches(auto) 6  [manual]
+  mixed_yt15             det 100%  interp   0  drop   0  seg 1  yaw 11.2  punches(auto) 15  [manual]
+  mixed_yt16             det 100%  interp   0  drop   0  seg 1  yaw -4.5  punches(auto) 17  [manual]
+  mixed_yt17             det 100%  interp   0  drop   0  seg 1  yaw -15.2  punches(auto) 35  [manual]
+  mixed_yt18             det 100%  interp   0  drop   0  seg 1  yaw 30.6  punches(auto) 12  [manual]
+  mixed_yt19             det 100%  interp   0  drop   0  seg 1  yaw 25.1  punches(auto) 37  [manual]
+  mixed_yt20             det 100%  interp   0  drop   0  seg 1  yaw -29.3  punches(auto) 45  [manual]
+  mixed_yt21             det 100%  interp   0  drop   0  seg 1  yaw -0.7  punches(auto) 7  [manual]
+  mixed_yt22             det 100%  interp   0  drop   0  seg 1  yaw -0.6  punches(auto) 12  [manual]
+  mixed_yt23             det 100%  interp   0  drop   0  seg 1  yaw 15.6  punches(auto) 7  [manual]
+  mixed_yt24             det 100%  interp   0  drop   0  seg 1  yaw 11.5  punches(auto) 7  [manual]
+  mixed_yt25             det 100%  interp   0  drop   0  seg 1  yaw -17.6  punches(auto) 10  [manual]
+  mixed_yt26             det 100%  interp   0  drop   0  seg 1  yaw -15.9  punches(auto) 16  [manual]
+  mixed_yt27             det 100%  interp   0  drop   0  seg 1  yaw -28.4  punches(auto) 16  [manual]
+  mixed_yt28             det 100%  interp   0  drop   0  seg 1  yaw 1.9  punches(auto) 8  [manual]
+  mixed_yt29             det 100%  interp   0  drop   0  seg 1  yaw -2.4  punches(auto) 12  [manual]
+  mixed_yt30             det 100%  interp   0  drop   0  seg 1  yaw 59.0  punches(auto) 14  [manual]
+  mixed_yt31             det 100%  interp   0  drop   1  seg 1  yaw -136.5  punches(auto) 7  [manual]
+  mixed_yt32             det 100%  interp   2  drop   0  seg 1  yaw 34.2  punches(auto) 17  [manual]
+  mixed_yt34             det 100%  interp   0  drop   0  seg 1  yaw 11.7  punches(auto) 7  [manual]
+  mixed_yt35             det 100%  interp   0  drop   0  seg 1  yaw -31.9  punches(auto) 7  [manual]
+  mixed_yt36             det 100%  interp   0  drop   0  seg 1  yaw -22.8  punches(auto) 3  [manual]
+  mixed_yt39             det 100%  interp   0  drop   0  seg 1  yaw -137.6  punches(auto) 20  [manual]
+  mixed_yt40             det 100%  interp   0  drop   0  seg 1  yaw -29.8  punches(auto) 5  [manual]
+  mixed_yt41             det 100%  interp   0  drop   0  seg 1  yaw -128.3  punches(auto) 25  [manual]
+  mixed_yt42             det 100%  interp   0  drop   0  seg 1  yaw 54.8  punches(auto) 22  [manual]
+  mixed_yt43             det 100%  interp   0  drop   0  seg 1  yaw 60.1  punches(auto) 19  [manual]
+  mixed_yt44             det 100%  interp   0  drop   0  seg 1  yaw 19.6  punches(auto) 20  [manual]
+  mixed_yt45             det 100%  interp   0  drop   0  seg 1  yaw 14.5  punches(auto) 14  [manual]
+  mixed_yt46             det 100%  interp   4  drop   0  seg 1  yaw 3.6  punches(auto) 26  [manual]
+  mixed_yt47             det 100%  interp   0  drop   0  seg 1  yaw 6.5  punches(auto) 7
+  mixed_yt48             det 100%  interp   0  drop   0  seg 1  yaw 12.8  punches(auto) 15
+  mixed_yt49             det 100%  interp   0  drop   0  seg 1  yaw 12.2  punches(auto) 7
+  mixed_yt50             det 100%  interp   0  drop   0  seg 1  yaw 18.2  punches(auto) 6
+  mixed_yt51             det 100%  interp   0  drop   0  seg 1  yaw 13.7  punches(auto) 28
+  mixed_yt52             det 100%  interp   0  drop   0  seg 1  yaw 13.4  punches(auto) 15
+  mixed_yt53             det 100%  interp   0  drop   0  seg 1  yaw 20.0  punches(auto) 7
+  mixed_yt54             det 100%  interp   0  drop   0  seg 1  yaw 60.3  punches(auto) 17
+  mixed_yt55             det 100%  interp   0  drop   0  seg 1  yaw 15.0  punches(auto) 6
+  mixed_yt56             det 100%  interp   0  drop   0  seg 1  yaw 17.8  punches(auto) 6
+  mixed_yt57             det 100%  interp   0  drop   0  seg 1  yaw -26.1  punches(auto) 6
+  mixed_yt58             det 100%  interp   0  drop   0  seg 1  yaw -3.8  punches(auto) 12
+  mixed_yt59             det 100%  interp   0  drop   0  seg 1  yaw 40.8  punches(auto) 17
+  mixed_yt60             det 100%  interp   0  drop   0  seg 1  yaw -140.9  punches(auto) 5
+  mixed_yt61             det 100%  interp   0  drop   0  seg 1  yaw -147.3  punches(auto) 7
+  mixed_yt62             det 100%  interp   0  drop   0  seg 1  yaw 49.6  punches(auto) 6
+  mixed_yt63             det 100%  interp   0  drop   0  seg 1  yaw -7.1  punches(auto) 10
+  mixed_yt64             det 100%  interp   0  drop   0  seg 1  yaw -6.3  punches(auto) 7
+  mixed_yt65             det 100%  interp   0  drop   0  seg 1  yaw 51.9  punches(auto) 26
+  mixed_yt66             det 100%  interp   0  drop   0  seg 1  yaw 16.9  punches(auto) 41
+  mixed_yt67             det 100%  interp   0  drop   0  seg 1  yaw -29.2  punches(auto) 9
+  mixed_yt68             det 100%  interp   0  drop   0  seg 1  yaw -13.0  punches(auto) 22
+  mixed_yt69             det 100%  interp   0  drop   0  seg 1  yaw 49.0  punches(auto) 18
+  mixed_yt70             det 100%  interp   0  drop   0  seg 1  yaw -29.0  punches(auto) 28
+  mixed_yt71             det 100%  interp   0  drop   0  seg 1  yaw -13.1  punches(auto) 14
+  mixed_yt72             det 100%  interp   0  drop   0  seg 1  yaw -32.1  punches(auto) 9
+  mixed_yt73             det 100%  interp   0  drop   0  seg 1  yaw -23.8  punches(auto) 21
+  mixed_yt74             det 100%  interp   0  drop   0  seg 1  yaw -10.6  punches(auto) 21
+  mixed_yt75             det 100%  interp   0  drop   0  seg 1  yaw -28.1  punches(auto) 11
+  mixed_yt76             det 100%  interp   0  drop   0  seg 1  yaw -14.3  punches(auto) 30
+  mixed_yt77             det 100%  interp   1  drop   0  seg 1  yaw 8.2  punches(auto) 43
+  mixed_yt78             det 100%  interp   0  drop   0  seg 1  yaw -15.7  punches(auto) 30
+  mixed_yt79             det 100%  interp   0  drop   0  seg 1  yaw -15.3  punches(auto) 14
+  mixed_yt80             det 100%  interp   0  drop   0  seg 1  yaw -22.7  punches(auto) 6
+  mixed_yt81             det 100%  interp   0  drop   0  seg 1  yaw 48.9  punches(auto) 17
+  mixed_yt82             det 100%  interp   0  drop   0  seg 1  yaw 35.0  punches(auto) 11
+  mixed_yt83             det 100%  interp   0  drop   0  seg 1  yaw 36.9  punches(auto) 13
+  mixed_yt84             det 100%  interp   0  drop   0  seg 1  yaw 27.5  punches(auto) 15
+  mixed_yt85             det 100%  interp   0  drop   0  seg 1  yaw 42.9  punches(auto) 11
+  mixed_yt86             det 100%  interp   0  drop   0  seg 1  yaw 37.1  punches(auto) 17
+  mixed_yt87             det 100%  interp   0  drop   0  seg 1  yaw 36.5  punches(auto) 26
+  mixed_yt88             det 100%  interp   0  drop   0  seg 1  yaw 35.2  punches(auto) 30
+  mixed_yt89             det 100%  interp   0  drop   0  seg 1  yaw 29.8  punches(auto) 13
+  mixed_yt90             det 100%  interp   0  drop   0  seg 1  yaw 36.0  punches(auto) 14
+  mixed_yt91             det 100%  interp   0  drop   0  seg 1  yaw 25.7  punches(auto) 29
+  mixed_yt92             det 99%  interp   2  drop   0  seg 1  yaw 22.4  punches(auto) 6
+  mixed_yt93             det 100%  interp   0  drop   0  seg 1  yaw 62.8  punches(auto) 9
+  mixed_yt94             det 100%  interp   0  drop   0  seg 1  yaw 64.3  punches(auto) 10
+  mixed_yt95             det 100%  interp   0  drop   0  seg 1  yaw 64.1  punches(auto) 12
+  mixed_yt96             det 100%  interp   0  drop   0  seg 1  yaw 68.5  punches(auto) 9
+  mixed_yt97             det 100%  interp   0  drop   0  seg 1  yaw 62.8  punches(auto) 11
+  mixed_yt98             det 100%  interp   0  drop   0  seg 1  yaw 64.2  punches(auto) 9
+  mixed_yt99             det 100%  interp   0  drop   0  seg 1  yaw 71.6  punches(auto) 9
+  mixed_yt100            det 100%  interp   0  drop   0  seg 1  yaw 71.2  punches(auto) 10
+  mixed_yt101            det 100%  interp   0  drop   0  seg 1  yaw 69.2  punches(auto) 9
+  mixed_yt102            det 100%  interp   0  drop   0  seg 1  yaw 70.9  punches(auto) 9
+  mixed_yt103            det 100%  interp   0  drop   0  seg 1  yaw 71.8  punches(auto) 7
+  mixed_yt104            det 100%  interp   0  drop   0  seg 1  yaw 69.3  punches(auto) 12
+  mixed_yt105            det 100%  interp   0  drop   0  seg 1  yaw 67.0  punches(auto) 36
+  mixed_yt106            det 100%  interp   0  drop   0  seg 1  yaw 62.3  punches(auto) 18
+  mixed_yt107            det 100%  interp   0  drop   0  seg 1  yaw 2.8  punches(auto) 92
+  mixed_yt108            det 100%  interp   0  drop   0  seg 1  yaw -7.7  punches(auto) 73
+  mixed_yt109            det 100%  interp   0  drop   0  seg 1  yaw 64.5  punches(auto) 48
+  mixed_yt110            det 100%  interp   0  drop   0  seg 1  yaw 6.7  punches(auto) 12
+  mixed_yt111            det 100%  interp   0  drop   0  seg 1  yaw 7.5  punches(auto) 16
+
+요약 → D:\김민\인지머\boxing_punch_recognition\data\processed\interp_resample_scale_mirror_yaw\summary.csv
+자동 펀치 구간 → D:\김민\인지머\boxing_punch_recognition\data\annotations/<id>_auto.csv  (그림: annotations/plots/)
+  틀린 곳은 <id>_auto.csv 를 <id>.csv 로 복사해 고치면 p2·p4 가 그것을 우선 쓴다.
