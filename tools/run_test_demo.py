@@ -46,6 +46,11 @@ def run(cmd, check=True):
     return r.returncode
 
 
+def all_rows(paths):
+    """sources.csv 의 쓰는 줄 중 키포인트(p1 결과)가 있는 것 = p1_2 가 처리하는 영상."""
+    return [r for r in load_sources(paths["sources"]) if (paths["raw"] / f"{r['video_id']}.npz").exists()]
+
+
 def my_rows(paths, include_commented=False):
     """sources.csv 의 test·demo 줄. include_commented 면 # 으로 막힌 줄도 (find_clips 가 채우기 전)."""
     rows = []
@@ -114,10 +119,19 @@ def prep(args, paths):
         cfg = ckpt_config(paths, exp)
         if cfg["source"] == "processed":
             names.add(cfg["processed"])
+    # p2 는 trainval 창도 다시 만들므로, 그 전처리 폴더에 학습 영상이 없으면 (새로 clone 한 경우 등) 전부 처리한다
+    def id_args(name):
+        missing = [r["video_id"] for r in all_rows(paths)
+                   if not (paths["processed"] / name / f"{r['video_id']}.npz").exists()]
+        if set(missing) - set(ids):
+            print(f"  {name}: 학습 영상 {len(set(missing) - set(ids))}개도 아직 없음 → 전부 처리")
+            return []
+        return ["--ids", *ids]
+
     for name in sorted(names - {FULL}):
-        run([PY, "scripts/p1_2_post_processing.py", "--data", args.data, "--ids", *ids, "--no-annotate", "--no-plot",
+        run([PY, "scripts/p1_2_post_processing.py", "--data", args.data, *id_args(name), "--no-annotate", "--no-plot",
              *p12_args(name)])
-    run([PY, "scripts/p1_2_post_processing.py", "--data", args.data, "--ids", *ids, *p12_args(FULL)])
+    run([PY, "scripts/p1_2_post_processing.py", "--data", args.data, *id_args(FULL), *p12_args(FULL)])
 
     # 4) 라벨 초안 + 확인 그림
     if test_ids:
