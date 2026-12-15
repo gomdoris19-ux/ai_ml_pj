@@ -1,0 +1,27 @@
+# E2: p1_2 보간·자르기 + 30fps 리샘플
+# src=processed p1_2=interp+resample labels=punch feat=raw model=mlp
+
+$ D:\김민\인지머\boxing_punch_recognition\.venv\Scripts\python.exe scripts/p2_create_dataset.py --data data --exp E2 --source processed --labels punch --features raw --seq-len 30 --stride 15 --processed interp_resample
+
+[E2] source=processed interp_resample labels=punch features=raw → D:\김민\인지머\boxing_punch_recognition\data\dataset\E2
+사람: train 15명, val 3명 ['yt_binijun', 'yt_bz3b', 'yt_expertboxing'], test 0명 []
+k-fold: 5 folds (사람 단위)
+split       guard       jab     cross      hook  uppercut     합계  버린 창
+train         838       187        79       232       419     1755     1860
+val           187        44        24         4        39      298      407
+test            0         0         0         0         0        0        0
+X_train: (1755, 30, 99)  X_val: (298, 30, 99)  X_test: (0, 30, 99)
+
+$ D:\김민\인지머\boxing_punch_recognition\.venv\Scripts\python.exe scripts/p3_train_mlp.py --data data --exp E2 --model mlp --quiet --cv
+Device: cpu
+X_train (1755, 30, 99), X_val (298, 30, 99), model=mlp, classes=['guard', 'jab', 'cross', 'hook', 'uppercut']
+
+Best epoch 8: val acc 0.718, macro-F1 0.341, 가장 많이 헷갈린 쌍: guard<->uppercut (25)
+  fold 0: acc 0.625, macro-F1 0.303 (n=248, epoch 30, 참고: fold 로 고른 최고 epoch acc 0.694)
+  fold 1: acc 0.584, macro-F1 0.309 (n=437, epoch 30, 참고: fold 로 고른 최고 epoch acc 0.764)
+  fold 2: acc 0.377, macro-F1 0.209 (n=515, epoch 30, 참고: fold 로 고른 최고 epoch acc 0.449)
+  fold 3: acc 0.499, macro-F1 0.384 (n=485, epoch 30, 참고: fold 로 고른 최고 epoch acc 0.524)
+  fold 4: acc 0.647, macro-F1 0.411 (n=368, epoch 30, 참고: fold 로 고른 최고 epoch acc 0.652)
+CV: acc 0.546±0.099, macro-F1 0.323±0.071, 가장 많이 헷갈린 쌍: guard<->uppercut (256)
+
+저장: D:\김민\인지머\boxing_punch_recognition\results\E2\metrics.json, D:\김민\인지머\boxing_punch_recognition\checkpoints\E2.pth

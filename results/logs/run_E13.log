@@ -1,0 +1,7 @@
+
+=== E13: yaw 없이 + 학습 때 데이터 증강   [src=processed p1_2=interp+resample+scale+mirror labels=punch feat=shoulder model=cnn augment]
+  $ scripts/p2_create_dataset.py --data data --exp E13 --source processed --labels punch --features shoulder --seq-len 30 --stride 15 --processed interp_resample_scale_mirror
+  $ scripts/p3_train_mlp.py --data data --exp E13 --model cnn --quiet --cv --augment
+  → val acc 0.748, F1 0.369, CV acc 0.618±0.135, F1 0.432±0.087, 헷갈린 쌍 hook<->uppercut (247)
+
+결과 표 → D:\김민\인지머\boxing_punch_recognition\results\experiments.csv

@@ -1,0 +1,22 @@
+
+=== E0: 원본 그대로: MLP, raw 99, 4클래스, 모든 창에 영상 라벨   [src=raw labels=video feat=raw model=mlp]
+  $ scripts/p2_create_dataset.py --data data --exp E0 --source raw --labels video --features raw --seq-len 30 --stride 15
+  $ scripts/p3_train_mlp.py --data data --exp E0 --model mlp --quiet --cv
+  → val acc 0.457, F1 0.301, CV acc 0.321±0.057, F1 0.255±0.034, 헷갈린 쌍 hook<->uppercut (983)
+
+=== E1: guard 클래스 + 펀치 구간 라벨 규칙 (5클래스)   [src=raw labels=punch feat=raw model=mlp]
+  $ scripts/p2_create_dataset.py --data data --exp E1 --source raw --labels punch --features raw --seq-len 30 --stride 15
+  $ scripts/p3_train_mlp.py --data data --exp E1 --model mlp --quiet --cv
+  → val acc 0.712, F1 0.376, CV acc 0.512±0.145, F1 0.313±0.066, 헷갈린 쌍 guard<->uppercut (198)
+
+=== E2: p1_2 보간·자르기 + 30fps 리샘플   [src=processed p1_2=interp+resample labels=punch feat=raw model=mlp]
+  $ scripts/p2_create_dataset.py --data data --exp E2 --source processed --labels punch --features raw --seq-len 30 --stride 15 --processed interp_resample
+  $ scripts/p3_train_mlp.py --data data --exp E2 --model mlp --quiet --cv
+  → val acc 0.718, F1 0.341, CV acc 0.546±0.099, F1 0.323±0.071, 헷갈린 쌍 guard<->uppercut (256)
+
+=== E3: 크기 정규화 (몸통 길이)   [src=processed p1_2=interp+resample+scale labels=punch feat=raw model=mlp]
+  $ scripts/p2_create_dataset.py --data data --exp E3 --source processed --labels punch --features raw --seq-len 30 --stride 15 --processed interp_resample_scale
+  $ scripts/p3_train_mlp.py --data data --exp E3 --model mlp --quiet --cv
+  → val acc 0.715, F1 0.384, CV acc 0.590±0.120, F1 0.362±0.056, 헷갈린 쌍 guard<->uppercut (236)
+
+결과 표 → D:\김민\인지머\boxing_punch_recognition\results\experiments.csv

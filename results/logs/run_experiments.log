@@ -1,0 +1,53 @@
+
+=== E0: 원본 그대로: MLP, raw 99, 4클래스, 모든 창에 영상 라벨   [src=raw labels=video feat=raw model=mlp]
+  $ scripts/p2_create_dataset.py --data data --exp E0 --source raw --labels video --features raw --seq-len 30 --stride 15
+  $ scripts/p3_train_mlp.py --data data --exp E0 --model mlp --quiet --cv
+  → val acc 0.457, F1 0.301, CV acc 0.321±0.057, F1 0.255±0.034, 헷갈린 쌍 hook<->uppercut (983)
+
+=== E1: guard 클래스 + 펀치 구간 라벨 규칙 (5클래스)   [src=raw labels=punch feat=raw model=mlp]
+  $ scripts/p2_create_dataset.py --data data --exp E1 --source raw --labels punch --features raw --seq-len 30 --stride 15
+  $ scripts/p3_train_mlp.py --data data --exp E1 --model mlp --quiet --cv
+  → val acc 0.698, F1 0.357, CV acc 0.515±0.147, F1 0.308±0.071, 헷갈린 쌍 guard<->uppercut (310)
+
+=== E2: p1_2 보간·자르기 + 30fps 리샘플   [src=processed p1_2=interp+resample labels=punch feat=raw model=mlp]
+  $ scripts/p1_2_post_processing.py --data data --out interp_resample --no-plot --no-scale --no-mirror --no-yaw
+  $ scripts/p2_create_dataset.py --data data --exp E2 --source processed --labels punch --features raw --seq-len 30 --stride 15 --processed interp_resample
+  $ scripts/p3_train_mlp.py --data data --exp E2 --model mlp --quiet --cv
+  → val acc 0.718, F1 0.341, CV acc 0.546±0.099, F1 0.323±0.071, 헷갈린 쌍 guard<->uppercut (256)
+
+=== E3: 크기 정규화 (몸통 길이)   [src=processed p1_2=interp+resample+scale labels=punch feat=raw model=mlp]
+  $ scripts/p1_2_post_processing.py --data data --out interp_resample_scale --no-plot --no-mirror --no-yaw
+  !! E3 실패 (exit 1). 로그: D:\김민\인지머\boxing_punch_recognition\results\E3\log.txt
+
+=== E4: 영상별 yaw 정렬 (한 번만 회전)   [src=processed p1_2=interp+resample+scale+yaw labels=punch feat=raw model=mlp]
+  $ scripts/p1_2_post_processing.py --data data --out interp_resample_scale_yaw --no-plot --no-mirror
+  $ scripts/p2_create_dataset.py --data data --exp E4 --source processed --labels punch --features raw --seq-len 30 --stride 15 --processed interp_resample_scale_yaw
+  $ scripts/p3_train_mlp.py --data data --exp E4 --model mlp --quiet --cv
+  → val acc 0.705, F1 0.384, CV acc 0.493±0.101, F1 0.286±0.053, 헷갈린 쌍 guard<->uppercut (243)
+
+=== E5: southpaw 좌우 반전   [src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=raw model=mlp]
+  $ scripts/p2_create_dataset.py --data data --exp E5 --source processed --labels punch --features raw --seq-len 30 --stride 15 --processed interp_resample_scale_mirror_yaw
+  $ scripts/p3_train_mlp.py --data data --exp E5 --model mlp --quiet --cv
+  → val acc 0.728, F1 0.358, CV acc 0.491±0.094, F1 0.290±0.045, 헷갈린 쌍 guard<->uppercut (276)
+
+=== E6: 어깨 회전 특징 추가 (99 → 107차원)   [src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=mlp]
+  $ scripts/p2_create_dataset.py --data data --exp E6 --source processed --labels punch --features shoulder --seq-len 30 --stride 15 --processed interp_resample_scale_mirror_yaw
+  $ scripts/p3_train_mlp.py --data data --exp E6 --model mlp --quiet --cv
+  → val acc 0.765, F1 0.417, CV acc 0.513±0.098, F1 0.321±0.048, 헷갈린 쌍 hook<->uppercut (195)
+
+=== E7: MLP → GRU   [src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=gru]
+  $ scripts/p2_create_dataset.py --data data --exp E7 --source processed --labels punch --features shoulder --seq-len 30 --stride 15 --processed interp_resample_scale_mirror_yaw
+  $ scripts/p3_train_mlp.py --data data --exp E7 --model gru --quiet --cv
+  → val acc 0.802, F1 0.546, CV acc 0.608±0.132, F1 0.408±0.060, 헷갈린 쌍 hook<->uppercut (285)
+
+=== E8: MLP → 1D-CNN   [src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=cnn]
+  $ scripts/p2_create_dataset.py --data data --exp E8 --source processed --labels punch --features shoulder --seq-len 30 --stride 15 --processed interp_resample_scale_mirror_yaw
+  $ scripts/p3_train_mlp.py --data data --exp E8 --model cnn --quiet --cv
+  → val acc 0.755, F1 0.403, CV acc 0.640±0.108, F1 0.428±0.050, 헷갈린 쌍 guard<->uppercut (200)
+
+=== E9: 클래스 가중치 (guard 불균형 대응)   [src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=mlp class_weight]
+  $ scripts/p2_create_dataset.py --data data --exp E9 --source processed --labels punch --features shoulder --seq-len 30 --stride 15 --processed interp_resample_scale_mirror_yaw
+  $ scripts/p3_train_mlp.py --data data --exp E9 --model mlp --quiet --cv --class-weight
+  → val acc 0.735, F1 0.355, CV acc 0.484±0.112, F1 0.310±0.021, 헷갈린 쌍 hook<->uppercut (248)
+
+결과 표 → D:\김민\인지머\boxing_punch_recognition\results\experiments.csv

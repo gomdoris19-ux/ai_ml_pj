@@ -29,33 +29,41 @@ GitHub 에는 영상이 없고 키포인트(`data/raw_keypoints/`)와 라벨(`da
 
 ```bash
 python scripts/p1_create_raw_keypoints.py         # (영상이 있을 때만) sources.csv 의 영상 → data/raw_keypoints/*.npz
-python scripts/p1_2_post_processing.py            # 보간·30fps·정규화·좌우반전·yaw 정렬 + 펀치 구간 자동 검출
-python scripts/p2_create_dataset.py --exp main --processed interp_resample_scale_mirror_yaw
-python scripts/p3_train_mlp.py --exp main --cv     # 학습 + 사람 단위 5-fold
-python scripts/p4_predict.py --exp main            # 테스트 영상 예측, 혼동 행렬, 타임라인, 오버레이 영상
+# 최종 모델(E12) 전처리: 보간·30fps·크기 정규화·좌우반전 (yaw 정렬은 쓰지 않음 → 5절) + 펀치 구간 자동 검출
+python scripts/p1_2_post_processing.py --no-yaw --out interp_resample_scale_mirror
+python scripts/p2_create_dataset.py --exp E12 --processed interp_resample_scale_mirror --features shoulder
+python scripts/p3_train_mlp.py --exp E12 --model cnn --cv --final   # 사람 단위 5-fold + trainval 전체 재학습
+python scripts/p4_predict.py --exp E12 --final                      # 테스트 영상 예측 (내 영상이 있을 때)
 ```
 
-실험 전체(E0~E8)를 한 번에 다시 돌리려면:
+실험 전체(E0~E13)를 한 번에 다시 돌리려면 (CPU 로 실험 하나에 5~15분):
 
 ```bash
-python run_experiments.py              # results/experiments.csv 갱신
+python run_experiments.py              # results/experiments.csv 갱신 (진단·해석 열은 지우지 않음)
 python run_experiments.py --list       # 실험 목록과 설정 보기
+python tools/seed_runs.py --exps E8 E11 E12 --seeds 1 2   # seed 를 바꿔 다시 학습 → results/seed_summary.md
+python tools/compare_folds.py E12:E8   # 같은 fold 끼리 짝지어 비교 → results/fold_compare.md
 ```
+
+학습은 CPU 1스레드·seed 42 로 고정이라 같은 명령은 같은 수치를 낸다.
 
 ## 3. 학습 명령
 
 ```bash
-# 베이스라인 (원본 ActionMLP, raw 99차원, 4클래스, 영상 라벨) — 최종 모델과 비교용
+# 베이스라인 E0 (원본 ActionMLP, raw 99차원 × 30프레임, 4클래스, 영상 라벨) — 최종 모델과 비교용
 python scripts/p2_create_dataset.py --exp E0 --source raw --labels video
-python scripts/p3_train_mlp.py --exp E0 --cv
+python scripts/p3_train_mlp.py --exp E0 --model mlp --cv --final
 
-# 최종 모델 (설정은 실험 결과로 정함 → 아래 결과 요약 참고)
-python scripts/p2_create_dataset.py --exp E6 --processed interp_resample_scale_mirror_yaw --features shoulder
-python scripts/p3_train_mlp.py --exp E6 --model mlp --cv
+# 최종 모델 E12 (1D-CNN, 입력 30 × 107 = 33관절 xyz + 어깨·팔 특징 8, 5클래스)
+python scripts/p2_create_dataset.py --exp E12 --processed interp_resample_scale_mirror --features shoulder
+python scripts/p3_train_mlp.py --exp E12 --model cnn --cv --final
 ```
 
-주요 옵션: `p3 --model mlp|cnn|gru`, `--cv`, `--class-weight`, `p2 --features raw|shoulder`, `--labels video|punch`.
-결과는 `results/<exp>/` (metrics.json, confusion_matrix.png, learning_curve.png), 모델은 `checkpoints/<exp>.pth`.
+- 하이퍼파라미터: Adam, lr 0.001, batch 16, 30 epoch, CrossEntropy, seed 42 (원본과 같음. 바꾼 것은 실험 표에 하나씩)
+- 창: 30프레임(1초) / stride 15. 라벨: 창 가운데 절반에 펀치 피크가 있으면 그 펀치, 펀치가 없으면 guard, 그 밖은 버림
+- 주요 옵션: `p3 --model mlp|cnn|gru`, `--cv`, `--final`, `--class-weight`, `--augment`, `p2 --features raw|shoulder`, `--labels video|punch`
+- 결과 `results/<exp>/` (metrics.json, confusion_matrix_cv.png, cv_predictions.csv, learning_curve.png),
+  모델 `checkpoints/<exp>.pth` (기본 분할), `checkpoints/<exp>_final.pth` (trainval 전체, 테스트·데모용)
 
 ## 4. 데모 실행
 
@@ -83,13 +91,34 @@ python scripts/p4_predict.py --exp FINAL --final --ids combo_demo --gt data/anno
 
 ## 5. 결과 요약
 
-> 실제 데이터로 실험한 뒤 채운다. (`results/experiments.csv`)
+평가: **사람 단위 5-fold 교차검증** (한 사람의 창은 한 fold 에만, 18명), 지표는 5클래스 **macro-F1** (guard 창이 절반이라 정확도만으로는 부족).
+각 fold 는 고정 30 epoch 의 마지막 모델로 채점한다 (검증 fold 로 epoch 를 고르면 정확도가 실험 14개 평균 0.07, 0.02~0.12 낙관적으로 나옴).
+모델 선택은 CV 로만 했다 (테스트는 최종 모델과 E0 에 한 번만). 진단·해석은 `results/experiments.csv`, 기록은 `docs/진행기록.md`.
 
-| 실험 | 바꾼 것 | 검증 정확도 (5-fold) | macro-F1 | 테스트 |
-|---|---|---|---|---|
-| E0 | 원본 베이스라인 | | | |
-| … | | | | |
-| 최종 | | | | |
+| 실험 | 바꾼 것 (한 가지) | CV 정확도 | CV macro-F1 | seed 3개 평균 F1 | 테스트 |
+|---|---|---|---|---|---|
+| E0 | 원본 그대로: MLP, raw 99, 4클래스, 모든 창에 영상 라벨 | 0.321±0.057 | 0.255±0.034 |  | 촬영 후 |
+| E1 | guard 클래스 + 펀치 구간 라벨 규칙 (5클래스) | 0.512±0.145 | 0.313±0.066 |  |  |
+| E2 | p1_2 보간·자르기 + 30fps 리샘플 | 0.546±0.099 | 0.323±0.071 | 0.327 |  |
+| E3 | 크기 정규화 (몸통 길이) | 0.590±0.120 | 0.362±0.056 | 0.342 |  |
+| E4 | 영상별 yaw 정렬 (한 번만 회전) | 0.536±0.080 | 0.332±0.037 | 0.319 |  |
+| E5 | southpaw 좌우 반전 | 0.523±0.078 | 0.301±0.054 | 0.311 |  |
+| E6 | 어깨 회전 특징 추가 (99 → 107차원) | 0.567±0.050 | 0.358±0.040 | 0.352 |  |
+| E7 | MLP → GRU | 0.619±0.086 | 0.393±0.030 |  |  |
+| E8 | MLP → 1D-CNN | 0.650±0.108 | 0.439±0.047 | 0.435 |  |
+| E9 | 클래스 가중치 (guard 불균형 대응) | 0.467±0.087 | 0.326±0.032 |  |  |
+| E10 | CNN + 클래스 가중치 | 0.635±0.072 | 0.423±0.039 |  |  |
+| E11 | CNN + 학습 때 데이터 증강 (회전 ±20°·크기 ±10%·잡음) | 0.666±0.080 | 0.462±0.040 | 0.444 |  |
+| **E12 (최종)** | CNN 에서 yaw 정렬 빼기 | 0.661±0.119 | 0.451±0.076 | 0.446 | 촬영 후 |
+| E13 | yaw 없이 + 학습 때 데이터 증강 | 0.618±0.135 | 0.432±0.087 | 0.409 |  |
+
+- E0 은 4클래스(guard 없음)라 macro-F1 을 그대로 비교하기 어렵다. 펀치 클래스별 F1: jab 0.56→0.59, cross 0.08→0.23, hook 0.12→0.33, uppercut 0.30→0.50 (E0→E12)
+- 같은 설정을 seed 만 바꿔 다시 학습하면 CV macro-F1 이 0.003~0.023 달라진다 → 그보다 작은 차이는 개선으로 보지 않았다.
+  최종 모델은 seed 3개 평균이 가장 높은 E12 (E11 과 차이 0.002 → 더 단순한 E12)
+- 가장 큰 개선: guard 클래스·펀치 구간 라벨 (E1), 1D-CNN (E8, 5개 fold 모두 상승). yaw 정렬은 오히려 낮춤 (회전각을 깊이 z 로 정하는데 z 가 부정확)
+- 남은 실패 (`results/failure_analysis/E12.md`): uppercut→hook·guard, cross recall 0.21. 클래스마다 한 사람에게 몰린 데이터
+  (uppercut 창의 61% IRON BOY, hook 창의 47% tbohu) → hook 은 tbohu 0.69, 다른 사람은 0~0.18. 각도별 정확도 정면 0.71 > 45° 0.57 > 측면 0.52
+- 테스트(내 영상, 학습에 없는 사람·장소·날짜)·데모 결과는 촬영 후 `tools/run_test_demo.py eval` 이 `results/test_summary.md` 에 쓴다
 
 ## 데이터
 
@@ -106,10 +135,10 @@ python scripts/p4_predict.py --exp FINAL --final --ids combo_demo --gt data/anno
 | 단계 | 문제 | 해결 | 끄는 플래그 |
 |---|---|---|---|
 | 보간·자르기 | 빠른 팔 동작에서 몇 프레임씩 미검출. 원본은 빠진 프레임을 그냥 이어 붙여 창 안에서 시간이 튐 | 0.3초 이하 미검출은 선형 보간, 그보다 길면 잘라서 구간을 나눔 (창은 구간 안에서만) | `--no-interp` |
-| 30fps 리샘플 | 30fps·60fps 영상이 섞여 같은 30프레임 창이 1초/0.5초로 달라짐 | 타임스탬프로 1/30초 간격 재샘플링 | `--no-resample` |
+| 30fps 리샘플 | 30fps·24fps 영상이 섞여 같은 30프레임 창이 1초/1.25초로 달라짐 | 타임스탬프로 1/30초 간격 재샘플링 | `--no-resample` |
 | 크기 정규화 | 키·카메라 거리에 따라 좌표 크기가 다름 | 골반 중심 원점, 몸통 길이로 나눔 (어깨 폭은 펀치 때 변하므로 쓰지 않음) | `--no-scale` |
 | southpaw 반전 | 왼손잡이는 앞손·뒷손이 거울처럼 바뀜 | x 반전 + 좌우 랜드마크 교환 | `--no-mirror` |
-| yaw 정렬 | 정면·45°·측면에 따라 좌표가 돌아감 | 영상별 골반선 방향 중앙값으로 **한 번만** 회전 (프레임마다 돌리면 어깨 회전 단서가 사라짐) | `--no-yaw` |
+| yaw 정렬 | 정면·45°·측면에 따라 좌표가 돌아감 | 영상별 골반선 방향 중앙값으로 **한 번만** 회전 (프레임마다 돌리면 어깨 회전 단서가 사라짐) | `--no-yaw` (최종 모델은 끔: E4·E12) |
 | 펀치 구간 검출 | 창 라벨을 붙이려면 펀치 시점이 필요 | 손목이 가드 위치에서 벗어난 거리/어깨 폭 신호의 피크 (`find_peaks`) | `--no-annotate` |
 
 ## 폴더 구조
@@ -127,10 +156,13 @@ tools/     screen_candidates.py  YouTube 후보 영상에서 쓸 구간 자동 �
            make_demo_gt.py       데모 콤비네이션 순서표와 검출 펀치를 맞춰 정답 초안
            run_test_demo.py      테스트·데모 영상 처리와 평가를 명령 두 번으로 (prep / eval)
            analyze_failures.py   k-fold 검증 예측으로 실패 분석 → results/failure_analysis/
+           compare_folds.py      같은 fold 끼리 두 실험 비교 → results/fold_compare.md
+           seed_runs.py          seed 를 바꿔 다시 학습 → results/seed_summary.md
            make_synthetic_data.py 파이프라인 확인용 가짜 데이터 (보고서에 쓰지 않음)
 data/      sources.csv  raw_keypoints/  annotations/   (videos/, processed/, dataset/ 는 올리지 않음)
 results/   experiments.csv  <exp>/...
-checkpoints/  <exp>.pth
+checkpoints/  <exp>.pth  <exp>_final.pth (최종 모델 E12, 베이스라인 E0)
+report/    보고서 만들기 (make_stats.py → build_report.py), Final_Report_draft.pptx
 docs/      진행기록.md (실험·결정 기록)
 ```
 

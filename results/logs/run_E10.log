@@ -1,0 +1,7 @@
+
+=== E10: CNN + 클래스 가중치 (cross·hook recall < 0.2)   [src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=cnn class_weight]
+  $ scripts/p2_create_dataset.py --data data --exp E10 --source processed --labels punch --features shoulder --seq-len 30 --stride 15 --processed interp_resample_scale_mirror_yaw
+  $ scripts/p3_train_mlp.py --data data --exp E10 --model cnn --quiet --cv --class-weight
+  → val acc 0.732, F1 0.407, CV acc 0.635±0.072, F1 0.423±0.039, 헷갈린 쌍 guard<->uppercut (188)
+
+결과 표 → D:\김민\인지머\boxing_punch_recognition\results\experiments.csv

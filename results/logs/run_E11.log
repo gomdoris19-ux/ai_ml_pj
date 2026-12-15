@@ -1,0 +1,7 @@
+
+=== E11: CNN + 데이터 증강: 회전 ±20°·크기 ±10%·잡음 (학습 0.92 vs 검증 0.64)   [src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=cnn augment]
+  $ scripts/p2_create_dataset.py --data data --exp E11 --source processed --labels punch --features shoulder --seq-len 30 --stride 15 --processed interp_resample_scale_mirror_yaw
+  $ scripts/p3_train_mlp.py --data data --exp E11 --model cnn --quiet --cv --augment
+  → val acc 0.775, F1 0.513, CV acc 0.666±0.080, F1 0.462±0.040, 헷갈린 쌍 guard<->uppercut (165)
+
+결과 표 → D:\김민\인지머\boxing_punch_recognition\results\experiments.csv

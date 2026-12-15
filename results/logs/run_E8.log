@@ -1,0 +1,7 @@
+
+=== E8: MLP → 1D-CNN   [src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=cnn]
+  $ scripts/p2_create_dataset.py --data data --exp E8 --source processed --labels punch --features shoulder --seq-len 30 --stride 15 --processed interp_resample_scale_mirror_yaw
+  $ scripts/p3_train_mlp.py --data data --exp E8 --model cnn --quiet --cv
+  → val acc 0.748, F1 0.392, CV acc 0.650±0.108, F1 0.439±0.047, 헷갈린 쌍 guard<->uppercut (208)
+
+결과 표 → D:\김민\인지머\boxing_punch_recognition\results\experiments.csv

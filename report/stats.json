@@ -1,0 +1,2347 @@
+{
+ "final": "E12",
+ "dataset": {
+  "n_segments": 103,
+  "n_videos": 23,
+  "n_persons": 18,
+  "view": {
+   "front": 48,
+   "side": 5,
+   "45": 50
+  },
+  "stance": {
+   "orthodox": 90,
+   "southpaw": 13
+  },
+  "place": {
+   "gym": 67,
+   "home": 22,
+   "studio": 9,
+   "outdoor": 5
+  },
+  "southpaw_persons": [
+   "yt_tbohu"
+  ],
+  "per_class": {
+   "jab": {
+    "punch_r1": 209,
+    "punch_r2": 56,
+    "punches": 265,
+    "videos": 14,
+    "persons": 14
+   },
+   "cross": {
+    "punch_r1": 71,
+    "punch_r2": 45,
+    "punches": 116,
+    "videos": 11,
+    "persons": 11
+   },
+   "hook": {
+    "punch_r1": 117,
+    "punch_r2": 154,
+    "punches": 271,
+    "videos": 9,
+    "persons": 8
+   },
+   "uppercut": {
+    "punch_r1": 138,
+    "punch_r2": 379,
+    "punches": 517,
+    "videos": 6,
+    "persons": 6
+   }
+  }
+ },
+ "exps": {
+  "E0": {
+   "change": "원본 그대로: MLP, raw 99, 4클래스, 모든 창에 영상 라벨",
+   "setting": "src=raw labels=video feat=raw model=mlp",
+   "compare_to": null,
+   "diag": "기준점: 원본 베이스라인을 우리 데이터에 그대로",
+   "interp": "펀치 recall 0.09~0.65, hook→uppercut 이 가장 많이 틀림. 영상 하나에 라벨 하나라 가드·준비 동작 창(실제로는 대부분)까지 'hook' 등으로 학습 → 라벨이 틀린 창이 다수 → E1",
+   "cv_f1": 0.25523274035498283,
+   "cv_f1_std": 0.03445734986912705,
+   "cv_acc": 0.3211047240329262,
+   "cv_acc_std": 0.056794435656416245,
+   "fold_f1": [
+    0.2597183178011233,
+    0.29344369902818257,
+    0.2331921774585607,
+    0.2882477232113785,
+    0.20156178427566923
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.49547920433996384,
+     "last": 0.38517179023508136,
+     "f1": 0.2597183178011233
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.48045178105994785,
+     "last": 0.36142484795829716,
+     "f1": 0.29344369902818257
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.4482269503546099,
+     "last": 0.2851063829787234,
+     "f1": 0.2331921774585607
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.4301929625425653,
+     "last": 0.34506242905788875,
+     "f1": 0.2882477232113785
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.25359477124183005,
+     "last": 0.22875816993464052,
+     "f1": 0.20156178427566923
+    }
+   ],
+   "recall": {
+    "jab": 0.6479933110367893,
+    "cross": 0.09195402298850575,
+    "hook": 0.09711286089238845,
+    "uppercut": 0.29898516783762685
+   },
+   "f1": {
+    "jab": 0.5581562837594526,
+    "cross": 0.08412197686645635,
+    "hook": 0.12285556170448259,
+    "uppercut": 0.2974757281553398
+   },
+   "by_view": {
+    "45": 0.30010548523206754,
+    "front": 0.34742740703005603,
+    "side": 0.29591836734693877
+   },
+   "by_stance": {
+    "orthodox": 0.34837167612787573,
+    "southpaw": 0.2019774011299435
+   },
+   "top_confused": "hook<->uppercut (983)",
+   "train_acc": 0.7591763652641003,
+   "n_params": 388804,
+   "model": "mlp",
+   "input_shape": [
+    30,
+    99
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E0",
+    "dataset": null,
+    "model": "mlp",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": true,
+    "threads": 1
+   },
+   "model_desc": "ActionMLP (원본)",
+   "layers": [
+    [
+     "Flatten",
+     "30×99=2970"
+    ],
+    [
+     "Linear·ReLU",
+     "2970→128"
+    ],
+    [
+     "Linear·ReLU",
+     "128→64"
+    ],
+    [
+     "Linear",
+     "64→4"
+    ],
+    [
+     "Softmax",
+     "4클래스"
+    ]
+   ],
+   "windows": {
+    "jab": 1196,
+    "cross": 435,
+    "hook": 1143,
+    "uppercut": 1281,
+    "_total": 4055
+   }
+  },
+  "E1": {
+   "change": "guard 클래스 + 펀치 구간 라벨 규칙 (5클래스)",
+   "setting": "src=raw labels=punch feat=raw model=mlp",
+   "compare_to": "E0",
+   "diag": "E0: 영상 라벨이 가드·쉬는 창까지 펀치로 표시 (창 대부분이 실제로는 가드)",
+   "interp": "guard 를 따로 두자 guard recall 0.79. cross·hook recall 0.09 로 여전히 낮음. raw 에는 미검출 프레임(0 좌표)과 24fps 영상 36개가 섞여 30프레임 창의 시간 길이가 영상마다 다름 → E2",
+   "cv_f1": 0.31262441250515877,
+   "cv_f1_std": 0.0662668981339927,
+   "cv_acc": 0.5120833757372104,
+   "cv_acc_std": 0.14509368219330104,
+   "fold_f1": [
+    0.281638467226306,
+    0.3546300829173209,
+    0.19736515918829906,
+    0.3807795858025159,
+    0.34870876739135215
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.6597510373443983,
+     "last": 0.5020746887966805,
+     "f1": 0.281638467226306
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.7540229885057471,
+     "last": 0.7080459770114943,
+     "f1": 0.3546300829173209
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.42626728110599077,
+     "last": 0.27880184331797236,
+     "f1": 0.19736515918829906
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.5123042505592841,
+     "last": 0.4608501118568233,
+     "f1": 0.3807795858025159
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.6526610644257703,
+     "last": 0.6106442577030813,
+     "f1": 0.34870876739135215
+    }
+   ],
+   "recall": {
+    "guard": 0.7923913043478261,
+    "jab": 0.5405405405405406,
+    "cross": 0.08737864077669903,
+    "hook": 0.09166666666666666,
+    "uppercut": 0.2191142191142191
+   },
+   "f1": {
+    "guard": 0.7476923076923078,
+    "jab": 0.45197740112994345,
+    "cross": 0.09375,
+    "hook": 0.08924949290060852,
+    "uppercut": 0.283987915407855
+   },
+   "by_view": {
+    "45": 0.500590318772137,
+    "front": 0.5282051282051282,
+    "side": 0.3804347826086957
+   },
+   "by_stance": {
+    "orthodox": 0.4857685009487666,
+    "southpaw": 0.6186186186186187
+   },
+   "top_confused": "guard<->uppercut (198)",
+   "train_acc": 0.8894379246448425,
+   "n_params": 388869,
+   "model": "mlp",
+   "input_shape": [
+    30,
+    99
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E1",
+    "dataset": null,
+    "model": "mlp",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "ActionMLP (원본)",
+   "layers": [
+    [
+     "Flatten",
+     "30×99=2970"
+    ],
+    [
+     "Linear·ReLU",
+     "2970→128"
+    ],
+    [
+     "Linear·ReLU",
+     "128→64"
+    ],
+    [
+     "Linear",
+     "64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스"
+    ]
+   ],
+   "windows": {
+    "guard": 920,
+    "jab": 222,
+    "cross": 103,
+    "hook": 240,
+    "uppercut": 429,
+    "_total": 1914
+   }
+  },
+  "E2": {
+   "change": "p1_2 보간·자르기 + 30fps 리샘플",
+   "setting": "src=processed p1_2=interp+resample labels=punch feat=raw model=mlp",
+   "compare_to": "E1",
+   "diag": "raw 에 미검출 프레임(0 좌표) + 24fps 영상 36개: 같은 30프레임이 1.0초/1.25초로 다름",
+   "interp": "+0.011, 5개 fold 중 4개 상승 (seed 3개 평균 0.327). 작지만 일관. 사람마다 카메라 거리·키가 달라 좌표 크기가 다름 → E3",
+   "cv_f1": 0.32313950229650606,
+   "cv_f1_std": 0.07062850613509342,
+   "cv_acc": 0.5461862518371798,
+   "cv_acc_std": 0.09866304120659343,
+   "fold_f1": [
+    0.30282632791581043,
+    0.3090269254468894,
+    0.2092868818514754,
+    0.38359507420963274,
+    0.41096230205872225
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.6935483870967742,
+     "last": 0.625,
+     "f1": 0.30282632791581043
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.7643020594965675,
+     "last": 0.5835240274599542,
+     "f1": 0.3090269254468894
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.44854368932038835,
+     "last": 0.3766990291262136,
+     "f1": 0.2092868818514754
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.5237113402061856,
+     "last": 0.49896907216494846,
+     "f1": 0.38359507420963274
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.6521739130434783,
+     "last": 0.6467391304347826,
+     "f1": 0.41096230205872225
+    }
+   ],
+   "recall": {
+    "guard": 0.8048780487804879,
+    "jab": 0.5454545454545454,
+    "cross": 0.05825242718446602,
+    "hook": 0.18220338983050846,
+    "uppercut": 0.18340611353711792
+   },
+   "f1": {
+    "guard": 0.7278341420379355,
+    "jab": 0.44680851063829785,
+    "cross": 0.07272727272727272,
+    "hook": 0.18105263157894735,
+    "uppercut": 0.26456692913385826
+   },
+   "by_view": {
+    "45": 0.46017699115044247,
+    "front": 0.5964083175803403,
+    "side": 0.4065934065934066
+   },
+   "by_stance": {
+    "orthodox": 0.4994186046511628,
+    "southpaw": 0.6756756756756757
+   },
+   "top_confused": "guard<->uppercut (256)",
+   "train_acc": 0.750997150997151,
+   "n_params": 388869,
+   "model": "mlp",
+   "input_shape": [
+    30,
+    99
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E2",
+    "dataset": null,
+    "model": "mlp",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "ActionMLP (원본)",
+   "layers": [
+    [
+     "Flatten",
+     "30×99=2970"
+    ],
+    [
+     "Linear·ReLU",
+     "2970→128"
+    ],
+    [
+     "Linear·ReLU",
+     "128→64"
+    ],
+    [
+     "Linear",
+     "64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E3": {
+   "change": "크기 정규화 (몸통 길이)",
+   "setting": "src=processed p1_2=interp+resample+scale labels=punch feat=raw model=mlp",
+   "compare_to": "E2",
+   "diag": "카메라 거리·키에 따라 사람마다 좌표 크기가 다름",
+   "interp": "+0.039, 5/5 fold 상승 (seed 평균 +0.015). 남은 차이: 카메라 각도 (정면 0.62, 45° 0.54, 측면 0.47) → E4",
+   "cv_f1": 0.36192288820751406,
+   "cv_f1_std": 0.05593927520419389,
+   "cv_acc": 0.5901656787669026,
+   "cv_acc_std": 0.12040016236469014,
+   "fold_f1": [
+    0.3049884988896623,
+    0.35738759509149953,
+    0.3035051225907604,
+    0.39199368517914546,
+    0.4517395392865026
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.657258064516129,
+     "last": 0.6411290322580645,
+     "f1": 0.3049884988896623
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.7734553775743707,
+     "last": 0.7368421052631579,
+     "f1": 0.35738759509149953
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.4601941747572815,
+     "last": 0.40194174757281553,
+     "f1": 0.3035051225907604
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.511340206185567,
+     "last": 0.5051546391752577,
+     "f1": 0.39199368517914546
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.6657608695652174,
+     "last": 0.6657608695652174,
+     "f1": 0.4517395392865026
+    }
+   ],
+   "recall": {
+    "guard": 0.8878048780487805,
+    "jab": 0.4588744588744589,
+    "cross": 0.20388349514563106,
+    "hook": 0.24152542372881355,
+    "uppercut": 0.18340611353711792
+   },
+   "f1": {
+    "guard": 0.7689057879171948,
+    "jab": 0.4491525423728813,
+    "cross": 0.21989528795811517,
+    "hook": 0.24675324675324675,
+    "uppercut": 0.2736156351791531
+   },
+   "by_view": {
+    "45": 0.5353982300884956,
+    "front": 0.6153119092627599,
+    "side": 0.4725274725274725
+   },
+   "by_stance": {
+    "orthodox": 0.5505813953488372,
+    "southpaw": 0.6936936936936937
+   },
+   "top_confused": "guard<->uppercut (236)",
+   "train_acc": 0.8062678062678063,
+   "n_params": 388869,
+   "model": "mlp",
+   "input_shape": [
+    30,
+    99
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E3",
+    "dataset": null,
+    "model": "mlp",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "ActionMLP (원본)",
+   "layers": [
+    [
+     "Flatten",
+     "30×99=2970"
+    ],
+    [
+     "Linear·ReLU",
+     "2970→128"
+    ],
+    [
+     "Linear·ReLU",
+     "128→64"
+    ],
+    [
+     "Linear",
+     "64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E4": {
+   "change": "영상별 yaw 정렬 (한 번만 회전)",
+   "setting": "src=processed p1_2=interp+resample+scale+yaw labels=punch feat=raw model=mlp",
+   "compare_to": "E3",
+   "diag": "카메라 각도별 정확도 차이 (정면 0.62 / 45° 0.54 / 측면 0.47)",
+   "interp": "−0.030, 4/5 fold 하락 (seed 평균 −0.023). 회전각을 골반선 방향으로 정하는데 깊이(z)가 가장 부정확: 측면 영상 5개의 회전각이 −138°~+71° 로 제각각 → 오히려 각도를 망침. 순서를 미리 정해 두어 E5·E6 는 yaw 를 둔 채 진행, E12 에서 되돌림",
+   "cv_f1": 0.33190951993914525,
+   "cv_f1_std": 0.03706289223046382,
+   "cv_acc": 0.5357530369456228,
+   "cv_acc_std": 0.08028546956834463,
+   "fold_f1": [
+    0.3173422873422873,
+    0.3088350439502682,
+    0.283290134136753,
+    0.37947410121190606,
+    0.3706060330545117
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.6612903225806451,
+     "last": 0.5846774193548387,
+     "f1": 0.3173422873422873
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.7345537757437071,
+     "last": 0.5949656750572082,
+     "f1": 0.3088350439502682
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.44660194174757284,
+     "last": 0.3941747572815534,
+     "f1": 0.283290134136753
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.5216494845360825,
+     "last": 0.49896907216494846,
+     "f1": 0.37947410121190606
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.625,
+     "last": 0.6059782608695652,
+     "f1": 0.3706060330545117
+    }
+   ],
+   "recall": {
+    "guard": 0.8029268292682927,
+    "jab": 0.5238095238095238,
+    "cross": 0.1553398058252427,
+    "hook": 0.0635593220338983,
+    "uppercut": 0.21397379912663755
+   },
+   "f1": {
+    "guard": 0.7200349956255467,
+    "jab": 0.455743879472693,
+    "cross": 0.14285714285714285,
+    "hook": 0.08333333333333333,
+    "uppercut": 0.27801418439716313
+   },
+   "by_view": {
+    "45": 0.4557522123893805,
+    "front": 0.5916824196597353,
+    "side": 0.38461538461538464
+   },
+   "by_stance": {
+    "orthodox": 0.5046511627906977,
+    "southpaw": 0.6156156156156156
+   },
+   "top_confused": "guard<->uppercut (287)",
+   "train_acc": 0.7185185185185186,
+   "n_params": 388869,
+   "model": "mlp",
+   "input_shape": [
+    30,
+    99
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E4",
+    "dataset": null,
+    "model": "mlp",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "ActionMLP (원본)",
+   "layers": [
+    [
+     "Flatten",
+     "30×99=2970"
+    ],
+    [
+     "Linear·ReLU",
+     "2970→128"
+    ],
+    [
+     "Linear·ReLU",
+     "128→64"
+    ],
+    [
+     "Linear",
+     "64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E5": {
+   "change": "southpaw 좌우 반전",
+   "setting": "src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=raw model=mlp",
+   "compare_to": "E4",
+   "diag": "southpaw 는 앞손·뒷손이 몸 반대쪽 (jab=오른손). southpaw 영상 13구간 (1명)",
+   "interp": "−0.031 (seed 평균 −0.008, 잡음 수준). southpaw 정확도는 반전 전에도 orthodox 보다 높았음 (0.61 vs 0.45) → 문제가 아니었다. 테스트에 southpaw 클립이 있어 클래스 정의(앞손=잽)를 지키려고 유지",
+   "cv_f1": 0.3006407422784961,
+   "cv_f1_std": 0.05371179151081234,
+   "cv_acc": 0.5225926308875449,
+   "cv_acc_std": 0.07767565774718461,
+   "fold_f1": [
+    0.27588465298142717,
+    0.2651409993399131,
+    0.23446481172886263,
+    0.3733418207146302,
+    0.35437142662764715
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.6290322580645161,
+     "last": 0.5685483870967742,
+     "f1": 0.27588465298142717
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.7391304347826086,
+     "last": 0.5354691075514875,
+     "f1": 0.2651409993399131
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.46990291262135925,
+     "last": 0.3883495145631068,
+     "f1": 0.23446481172886263
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.51340206185567,
+     "last": 0.5010309278350515,
+     "f1": 0.3733418207146302
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.625,
+     "last": 0.6195652173913043,
+     "f1": 0.35437142662764715
+    }
+   ],
+   "recall": {
+    "guard": 0.7863414634146342,
+    "jab": 0.4935064935064935,
+    "cross": 0.05825242718446602,
+    "hook": 0.08050847457627118,
+    "uppercut": 0.2205240174672489
+   },
+   "f1": {
+    "guard": 0.7045454545454546,
+    "jab": 0.4479371316306483,
+    "cross": 0.05970149253731343,
+    "hook": 0.0920096852300242,
+    "uppercut": 0.29064748201438845
+   },
+   "by_view": {
+    "45": 0.44579646017699115,
+    "front": 0.5926275992438563,
+    "side": 0.17582417582417584
+   },
+   "by_stance": {
+    "orthodox": 0.48604651162790696,
+    "southpaw": 0.6306306306306306
+   },
+   "top_confused": "guard<->uppercut (294)",
+   "train_acc": 0.7743589743589744,
+   "n_params": 388869,
+   "model": "mlp",
+   "input_shape": [
+    30,
+    99
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E5",
+    "dataset": null,
+    "model": "mlp",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "ActionMLP (원본)",
+   "layers": [
+    [
+     "Flatten",
+     "30×99=2970"
+    ],
+    [
+     "Linear·ReLU",
+     "2970→128"
+    ],
+    [
+     "Linear·ReLU",
+     "128→64"
+    ],
+    [
+     "Linear",
+     "64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E6": {
+   "change": "어깨 회전 특징 추가 (99 → 107차원)",
+   "setting": "src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=mlp",
+   "compare_to": "E5",
+   "diag": "hook↔uppercut·cross↔jab 혼동. 손목 z 는 깊이 오차가 크다 → 깊이에 덜 민감한 단서가 필요",
+   "interp": "+0.058, 4/5 fold (seed 평균 +0.041). uppercut recall 0.22→0.39, cross 0.06→0.24. hook 은 0.08 그대로. MLP 는 30프레임을 펼쳐 한 번에 보므로 '뻗었다 돌아옴', '아래→위' 같은 시간 순서를 직접 다루지 못함 → E7·E8",
+   "cv_f1": 0.3582652924320252,
+   "cv_f1_std": 0.040483050949995054,
+   "cv_acc": 0.5674255731945124,
+   "cv_acc_std": 0.050048697990691456,
+   "fold_f1": [
+    0.3232559906580926,
+    0.3110083889744907,
+    0.4225424278859394,
+    0.3821287122506609,
+    0.3523909423909424
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.6532258064516129,
+     "last": 0.5967741935483871,
+     "f1": 0.3232559906580926
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.7528604118993135,
+     "last": 0.6292906178489702,
+     "f1": 0.3110083889744907
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.5572815533980583,
+     "last": 0.5087378640776699,
+     "f1": 0.4225424278859394
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.534020618556701,
+     "last": 0.5072164948453608,
+     "f1": 0.3821287122506609
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.6141304347826086,
+     "last": 0.595108695652174,
+     "f1": 0.3523909423909424
+    }
+   ],
+   "recall": {
+    "guard": 0.791219512195122,
+    "jab": 0.5108225108225108,
+    "cross": 0.24271844660194175,
+    "hook": 0.07627118644067797,
+    "uppercut": 0.388646288209607
+   },
+   "f1": {
+    "guard": 0.7720133269871489,
+    "jab": 0.4787018255578093,
+    "cross": 0.25,
+    "hook": 0.08219178082191782,
+    "uppercut": 0.40732265446224264
+   },
+   "by_view": {
+    "45": 0.5143805309734514,
+    "front": 0.6294896030245747,
+    "side": 0.2087912087912088
+   },
+   "by_stance": {
+    "orthodox": 0.5523255813953488,
+    "southpaw": 0.6006006006006006
+   },
+   "top_confused": "guard<->uppercut (222)",
+   "train_acc": 0.8524216524216525,
+   "n_params": 419589,
+   "model": "mlp",
+   "input_shape": [
+    30,
+    107
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E6",
+    "dataset": null,
+    "model": "mlp",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "ActionMLP (원본)",
+   "layers": [
+    [
+     "Flatten",
+     "30×107=3210"
+    ],
+    [
+     "Linear·ReLU",
+     "3210→128"
+    ],
+    [
+     "Linear·ReLU",
+     "128→64"
+    ],
+    [
+     "Linear",
+     "64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E7": {
+   "change": "MLP → GRU",
+   "setting": "src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=gru",
+   "compare_to": "E6",
+   "diag": "MLP 가 시간 순서를 직접 보지 않음 (같은 동작이 창 안에서 몇 프레임 밀리면 다른 입력)",
+   "interp": "+0.035, 4/5 fold. guard·jab 은 오르지만 cross 0.13. 학습 정확도 0.93 vs 검증 0.62 → 처음 보는 사람에 대한 격차가 큼",
+   "cv_f1": 0.39335369824774524,
+   "cv_f1_std": 0.029785234462388677,
+   "cv_acc": 0.6188605004709451,
+   "cv_acc_std": 0.08646115075883098,
+   "fold_f1": [
+    0.4298821025922212,
+    0.39260102980184114,
+    0.342215429450503,
+    0.41459564097158774,
+    0.3874742884225729
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.8145161290322581,
+     "last": 0.7016129032258065,
+     "f1": 0.4298821025922212
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.8146453089244852,
+     "last": 0.7185354691075515,
+     "f1": 0.39260102980184114
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.5844660194174758,
+     "last": 0.49320388349514566,
+     "f1": 0.342215429450503
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.6041237113402061,
+     "last": 0.5505154639175258,
+     "f1": 0.41459564097158774
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.6956521739130435,
+     "last": 0.6304347826086957,
+     "f1": 0.3874742884225729
+    }
+   ],
+   "recall": {
+    "guard": 0.8887804878048781,
+    "jab": 0.5714285714285714,
+    "cross": 0.1262135922330097,
+    "hook": 0.17796610169491525,
+    "uppercut": 0.31222707423580787
+   },
+   "f1": {
+    "guard": 0.8214607754733995,
+    "jab": 0.47227191413237923,
+    "cross": 0.15950920245398773,
+    "hook": 0.178343949044586,
+    "uppercut": 0.4115107913669065
+   },
+   "by_view": {
+    "45": 0.5896017699115044,
+    "front": 0.6370510396975425,
+    "side": 0.37362637362637363
+   },
+   "by_stance": {
+    "orthodox": 0.5970930232558139,
+    "southpaw": 0.6426426426426426
+   },
+   "top_confused": "hook<->uppercut (152)",
+   "train_acc": 0.8752136752136752,
+   "n_params": 67077,
+   "model": "gru",
+   "input_shape": [
+    30,
+    107
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E7",
+    "dataset": null,
+    "model": "gru",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "양방향 GRU (hidden 64) + max pool",
+   "layers": [
+    [
+     "BiGRU",
+     "107→2×64"
+    ],
+    [
+     "Max pool",
+     "시간축"
+    ],
+    [
+     "Dropout 0.3",
+     "Linear 128→5"
+    ],
+    [
+     "Softmax",
+     "5클래스"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E8": {
+   "change": "MLP → 1D-CNN",
+   "setting": "src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=cnn",
+   "compare_to": "E6",
+   "diag": "E7 과 같은 진단. 펀치는 0.2~0.5초로 짧아서 짧은 커널 + 창 전체 max pool 이 '창 안 어디서든 펀치 모양' 을 잡기 쉬움",
+   "interp": "+0.080, 5/5 fold 상승 (seed 평균 0.435, MLP 대비 가장 큰 개선). uppercut recall 0.39→0.67, cross 0.35. hook recall 0.10, 학습 0.92 vs 검증 0.65 → E10·E11·E12 에서 남은 문제를 하나씩",
+   "cv_f1": 0.4385369091713781,
+   "cv_f1_std": 0.04661408100299004,
+   "cv_acc": 0.6503508139609548,
+   "cv_acc_std": 0.10819001285734238,
+   "fold_f1": [
+    0.39721611721611716,
+    0.4466701629853683,
+    0.4900580707485565,
+    0.48535364016441795,
+    0.37338655474243077
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.7661290322580645,
+     "last": 0.7096774193548387,
+     "f1": 0.39721611721611716
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.8100686498855835,
+     "last": 0.7986270022883295,
+     "f1": 0.4466701629853683
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.6970873786407767,
+     "last": 0.658252427184466,
+     "f1": 0.4900580707485565
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.6288659793814433,
+     "last": 0.6123711340206186,
+     "f1": 0.48535364016441795
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.6603260869565217,
+     "last": 0.47282608695652173,
+     "f1": 0.37338655474243077
+    }
+   ],
+   "recall": {
+    "guard": 0.8039024390243903,
+    "jab": 0.6190476190476191,
+    "cross": 0.34951456310679613,
+    "hook": 0.09745762711864407,
+    "uppercut": 0.6746724890829694
+   },
+   "f1": {
+    "guard": 0.8154379020286987,
+    "jab": 0.5872689938398358,
+    "cross": 0.3829787234042553,
+    "hook": 0.13529411764705881,
+    "uppercut": 0.5775700934579439
+   },
+   "by_view": {
+    "45": 0.6703539823008849,
+    "front": 0.6540642722117203,
+    "side": 0.4065934065934066
+   },
+   "by_stance": {
+    "orthodox": 0.686046511627907,
+    "southpaw": 0.46546546546546547
+   },
+   "top_confused": "guard<->uppercut (208)",
+   "train_acc": 0.7584045584045584,
+   "n_params": 55429,
+   "model": "cnn",
+   "input_shape": [
+    30,
+    107
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E8",
+    "dataset": null,
+    "model": "cnn",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "1D-CNN (합성곱 2층 + max pool)",
+   "layers": [
+    [
+     "Conv1d k=5",
+     "107→64 채널\nBatchNorm·ReLU"
+    ],
+    [
+     "Conv1d k=5",
+     "64→64 채널\nBatchNorm·ReLU"
+    ],
+    [
+     "Global max pool",
+     "시간축 30→1\n펀치 위치에 무관"
+    ],
+    [
+     "Dropout 0.3",
+     "→ Linear 64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스 확률"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E9": {
+   "change": "클래스 가중치 (guard 불균형 대응)",
+   "setting": "src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=mlp class_weight",
+   "compare_to": "E6",
+   "diag": "guard 창이 절반 (1025/2053) → 펀치 recall 이 낮은 것이 클래스 수 불균형 때문인가?",
+   "interp": "−0.032, 0/5 fold. guard recall 만 0.79→0.64 로 내려가고 cross·hook 은 그대로 → 불균형이 아니라 입력이 두 클래스를 가르지 못하는 것이 원인",
+   "cv_f1": 0.3259564979134756,
+   "cv_f1_std": 0.03200916986127312,
+   "cv_acc": 0.4668155213797386,
+   "cv_acc_std": 0.08663546275320955,
+   "fold_f1": [
+    0.30375163257725535,
+    0.2899726589200273,
+    0.3096531899990193,
+    0.3753415787467772,
+    0.3510634293242989
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.592741935483871,
+     "last": 0.5806451612903226,
+     "f1": 0.30375163257725535
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.7185354691075515,
+     "last": 0.4233409610983982,
+     "f1": 0.2899726589200273
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.44854368932038835,
+     "last": 0.3300970873786408,
+     "f1": 0.3096531899990193
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.5298969072164949,
+     "last": 0.47010309278350515,
+     "f1": 0.3753415787467772
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.6195652173913043,
+     "last": 0.529891304347826,
+     "f1": 0.3510634293242989
+    }
+   ],
+   "recall": {
+    "guard": 0.6409756097560976,
+    "jab": 0.6233766233766234,
+    "cross": 0.23300970873786409,
+    "hook": 0.09745762711864407,
+    "uppercut": 0.1615720524017467
+   },
+   "f1": {
+    "guard": 0.6858037578288101,
+    "jab": 0.44790046656298593,
+    "cross": 0.19047619047619047,
+    "hook": 0.08243727598566308,
+    "uppercut": 0.20081411126187246
+   },
+   "by_view": {
+    "45": 0.37610619469026546,
+    "front": 0.5330812854442344,
+    "side": 0.1978021978021978
+   },
+   "by_stance": {
+    "orthodox": 0.4325581395348837,
+    "southpaw": 0.5345345345345346
+   },
+   "top_confused": "hook<->uppercut (260)",
+   "train_acc": 0.8626780626780627,
+   "n_params": 419589,
+   "model": "mlp",
+   "input_shape": [
+    30,
+    107
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E9",
+    "dataset": null,
+    "model": "mlp",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": true,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "ActionMLP (원본)",
+   "layers": [
+    [
+     "Flatten",
+     "30×107=3210"
+    ],
+    [
+     "Linear·ReLU",
+     "3210→128"
+    ],
+    [
+     "Linear·ReLU",
+     "128→64"
+    ],
+    [
+     "Linear",
+     "64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E10": {
+   "change": "CNN + 클래스 가중치",
+   "setting": "src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=cnn class_weight",
+   "compare_to": "E8",
+   "diag": "E8 에서 cross·hook recall < 0.4. CNN 에서도 가중치가 효과 없는지 확인",
+   "interp": "−0.015, 1/5 fold. hook recall 0.10→0.19 로 조금 오르지만 guard·uppercut 이 내려가 상쇄 → E9 와 같은 결론",
+   "cv_f1": 0.42345993169689794,
+   "cv_f1_std": 0.03949160139547374,
+   "cv_acc": 0.6349222764539166,
+   "cv_acc_std": 0.0724733060520685,
+   "fold_f1": [
+    0.3933209036977112,
+    0.4556532356532356,
+    0.4608747346588772,
+    0.44658791374206935,
+    0.3608628707325962
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.7258064516129032,
+     "last": 0.6733870967741935,
+     "f1": 0.3933209036977112
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.8009153318077803,
+     "last": 0.7551487414187643,
+     "f1": 0.4556532356532356
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.6660194174757281,
+     "last": 0.6019417475728155,
+     "f1": 0.4608747346588772
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.6515463917525773,
+     "last": 0.5979381443298969,
+     "f1": 0.44658791374206935
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.6684782608695652,
+     "last": 0.5461956521739131,
+     "f1": 0.3608628707325962
+    }
+   ],
+   "recall": {
+    "guard": 0.7531707317073171,
+    "jab": 0.7445887445887446,
+    "cross": 0.3786407766990291,
+    "hook": 0.1864406779661017,
+    "uppercut": 0.5917030567685589
+   },
+   "f1": {
+    "guard": 0.7881572230729965,
+    "jab": 0.6254545454545455,
+    "cross": 0.2878228782287823,
+    "hook": 0.23719676549865232,
+    "uppercut": 0.5675392670157069
+   },
+   "by_view": {
+    "45": 0.6283185840707964,
+    "front": 0.6531190926275993,
+    "side": 0.42857142857142855
+   },
+   "by_stance": {
+    "orthodox": 0.6465116279069767,
+    "southpaw": 0.5585585585585585
+   },
+   "top_confused": "guard<->uppercut (188)",
+   "train_acc": 0.8837606837606837,
+   "n_params": 55429,
+   "model": "cnn",
+   "input_shape": [
+    30,
+    107
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E10",
+    "dataset": null,
+    "model": "cnn",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": true,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "1D-CNN (합성곱 2층 + max pool)",
+   "layers": [
+    [
+     "Conv1d k=5",
+     "107→64 채널\nBatchNorm·ReLU"
+    ],
+    [
+     "Conv1d k=5",
+     "64→64 채널\nBatchNorm·ReLU"
+    ],
+    [
+     "Global max pool",
+     "시간축 30→1\n펀치 위치에 무관"
+    ],
+    [
+     "Dropout 0.3",
+     "→ Linear 64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스 확률"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E11": {
+   "change": "CNN + 학습 때 데이터 증강 (회전 ±20°·크기 ±10%·잡음)",
+   "setting": "src=processed p1_2=interp+resample+scale+mirror+yaw labels=punch feat=shoulder model=cnn augment",
+   "compare_to": "E8",
+   "diag": "학습 0.92 vs 검증 0.65: 처음 보는 사람·각도에 약함 → 각도·체형 변화를 학습 때 흉내",
+   "interp": "+0.023, 4/5 fold. 하지만 seed 3개 평균 0.444 (E8 0.435) 로 seed 간 차이(±0.02) 안 → 효과가 확실하지 않음",
+   "cv_f1": 0.4618840852394852,
+   "cv_f1_std": 0.040017892239443444,
+   "cv_acc": 0.6660428268035165,
+   "cv_acc_std": 0.08017541043909757,
+   "fold_f1": [
+    0.40010365871752007,
+    0.5015905631659057,
+    0.5094600148758064,
+    0.45267487440020704,
+    0.445591315037987
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.7741935483870968,
+     "last": 0.657258064516129,
+     "f1": 0.40010365871752007
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.8306636155606407,
+     "last": 0.816933638443936,
+     "f1": 0.5015905631659057
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.7126213592233009,
+     "last": 0.6271844660194175,
+     "f1": 0.5094600148758064
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.6082474226804123,
+     "last": 0.5793814432989691,
+     "f1": 0.45267487440020704
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.6766304347826086,
+     "last": 0.6494565217391305,
+     "f1": 0.445591315037987
+    }
+   ],
+   "recall": {
+    "guard": 0.8390243902439024,
+    "jab": 0.6363636363636364,
+    "cross": 0.4174757281553398,
+    "hook": 0.11016949152542373,
+    "uppercut": 0.6266375545851528
+   },
+   "f1": {
+    "guard": 0.8186577820085673,
+    "jab": 0.6189473684210526,
+    "cross": 0.34959349593495936,
+    "hook": 0.14899713467048709,
+    "uppercut": 0.613903743315508
+   },
+   "by_view": {
+    "45": 0.6338495575221239,
+    "front": 0.7013232514177694,
+    "side": 0.5274725274725275
+   },
+   "by_stance": {
+    "orthodox": 0.663953488372093,
+    "southpaw": 0.6636636636636637
+   },
+   "top_confused": "guard<->uppercut (165)",
+   "train_acc": 0.833048433048433,
+   "n_params": 55429,
+   "model": "cnn",
+   "input_shape": [
+    30,
+    107
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E11",
+    "dataset": null,
+    "model": "cnn",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": true,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "1D-CNN (합성곱 2층 + max pool)",
+   "layers": [
+    [
+     "Conv1d k=5",
+     "107→64 채널\nBatchNorm·ReLU"
+    ],
+    [
+     "Conv1d k=5",
+     "64→64 채널\nBatchNorm·ReLU"
+    ],
+    [
+     "Global max pool",
+     "시간축 30→1\n펀치 위치에 무관"
+    ],
+    [
+     "Dropout 0.3",
+     "→ Linear 64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스 확률"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E12": {
+   "change": "CNN 에서 yaw 정렬 빼기",
+   "setting": "src=processed p1_2=interp+resample+scale+mirror labels=punch feat=shoulder model=cnn",
+   "compare_to": "E8",
+   "diag": "E3→E4 에서 yaw 정렬이 F1 을 낮춤 (측면 0.47→0.19), 회전각이 영상마다 제각각",
+   "interp": "+0.013 (seed 평균 0.446, 가장 높음, seed 간 차이 ±0.005 로 가장 안정). hook recall 0.10→0.37, 측면 0.41→0.52. 최종 모델로 선택. fold 5 가 크게 오르고 fold 3·4 는 내려가 fold 사이 차이는 커짐",
+   "cv_f1": 0.45113009165808454,
+   "cv_f1_std": 0.07616405120630063,
+   "cv_acc": 0.6614247954738212,
+   "cv_acc_std": 0.1186878870439355,
+   "fold_f1": [
+    0.4015958945582514,
+    0.4080202545682258,
+    0.41342940495134173,
+    0.43034751090570567,
+    0.6022573933068982
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.7983870967741935,
+     "last": 0.75,
+     "f1": 0.4015958945582514
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.8352402745995423,
+     "last": 0.7528604118993135,
+     "f1": 0.4080202545682258
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.5883495145631068,
+     "last": 0.47572815533980584,
+     "f1": 0.41342940495134173
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.6206185567010309,
+     "last": 0.5649484536082474,
+     "f1": 0.43034751090570567
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.7635869565217391,
+     "last": 0.7635869565217391,
+     "f1": 0.6022573933068982
+    }
+   ],
+   "recall": {
+    "guard": 0.8380487804878048,
+    "jab": 0.6666666666666666,
+    "cross": 0.21359223300970873,
+    "hook": 0.3728813559322034,
+    "uppercut": 0.4192139737991266
+   },
+   "f1": {
+    "guard": 0.8200477326968973,
+    "jab": 0.5945945945945946,
+    "cross": 0.2328042328042328,
+    "hook": 0.32532347504621073,
+    "uppercut": 0.5032765399737877
+   },
+   "by_view": {
+    "45": 0.5696902654867256,
+    "front": 0.7117202268431002,
+    "side": 0.5164835164835165
+   },
+   "by_stance": {
+    "orthodox": 0.6122093023255814,
+    "southpaw": 0.7867867867867868
+   },
+   "top_confused": "hook<->uppercut (160)",
+   "train_acc": 0.6034188034188034,
+   "n_params": 55429,
+   "model": "cnn",
+   "input_shape": [
+    30,
+    107
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E12",
+    "dataset": null,
+    "model": "cnn",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": false,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": true,
+    "threads": 1
+   },
+   "model_desc": "1D-CNN (합성곱 2층 + max pool)",
+   "layers": [
+    [
+     "Conv1d k=5",
+     "107→64 채널\nBatchNorm·ReLU"
+    ],
+    [
+     "Conv1d k=5",
+     "64→64 채널\nBatchNorm·ReLU"
+    ],
+    [
+     "Global max pool",
+     "시간축 30→1\n펀치 위치에 무관"
+    ],
+    [
+     "Dropout 0.3",
+     "→ Linear 64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스 확률"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  },
+  "E13": {
+   "change": "yaw 없이 + 학습 때 데이터 증강",
+   "setting": "src=processed p1_2=interp+resample+scale+mirror labels=punch feat=shoulder model=cnn augment",
+   "compare_to": "E12",
+   "diag": "E11(증강)과 E12(yaw 없음)가 각각 조금씩 좋아짐 → 둘을 합치면?",
+   "interp": "−0.019 (seed 평균 0.409, E12 보다 −0.037). 회전 증강은 yaw 로 각도를 맞춘 좌표에서만 의미가 있었던 것으로 보임. 합쳐도 좋아지지 않아 E12 를 유지",
+   "cv_f1": 0.43247096421560044,
+   "cv_f1_std": 0.08680352509093449,
+   "cv_acc": 0.6183357228082376,
+   "cv_acc_std": 0.1352151348271481,
+   "fold_f1": [
+    0.39704767655854606,
+    0.430482982003905,
+    0.29514861265418935,
+    0.4859840381210695,
+    0.5536915117402922
+   ],
+   "fold_detail": [
+    {
+     "fold": 0,
+     "n_persons": 4,
+     "persons": [
+      "yt_binijun",
+      "yt_bz3b",
+      "yt_jnkel",
+      "yt_tonyjeffries"
+     ],
+     "best": 0.7983870967741935,
+     "last": 0.6290322580645161,
+     "f1": 0.39704767655854606
+    },
+    {
+     "fold": 1,
+     "n_persons": 3,
+     "persons": [
+      "yt_af4n",
+      "yt_expertboxing",
+      "yt_ybjh"
+     ],
+     "best": 0.8352402745995423,
+     "last": 0.7734553775743707,
+     "f1": 0.430482982003905
+    },
+    {
+     "fold": 2,
+     "n_persons": 3,
+     "persons": [
+      "yt_arq50",
+      "yt_ironboy",
+      "yt_nc1s"
+     ],
+     "best": 0.6077669902912621,
+     "last": 0.3786407766990291,
+     "f1": 0.29514861265418935
+    },
+    {
+     "fold": 3,
+     "n_persons": 5,
+     "persons": [
+      "yt_kidsv",
+      "yt_kimsinyong",
+      "yt_mikegales",
+      "yt_snql",
+      "yt_tutw"
+     ],
+     "best": 0.6329896907216495,
+     "last": 0.5958762886597938,
+     "f1": 0.4859840381210695
+    },
+    {
+     "fold": 4,
+     "n_persons": 3,
+     "persons": [
+      "yt_begm",
+      "yt_ou8s",
+      "yt_tbohu"
+     ],
+     "best": 0.7445652173913043,
+     "last": 0.7146739130434783,
+     "f1": 0.5536915117402922
+    }
+   ],
+   "recall": {
+    "guard": 0.8185365853658536,
+    "jab": 0.6190476190476191,
+    "cross": 0.1941747572815534,
+    "hook": 0.24152542372881355,
+    "uppercut": 0.39737991266375544
+   },
+   "f1": {
+    "guard": 0.8157510938259601,
+    "jab": 0.5945945945945945,
+    "cross": 0.22598870056497172,
+    "hook": 0.18688524590163935,
+    "uppercut": 0.4660691421254801
+   },
+   "by_view": {
+    "45": 0.5165929203539823,
+    "front": 0.6918714555765595,
+    "side": 0.46153846153846156
+   },
+   "by_stance": {
+    "orthodox": 0.5802325581395349,
+    "southpaw": 0.7297297297297297
+   },
+   "top_confused": "hook<->uppercut (247)",
+   "train_acc": 0.5777777777777777,
+   "n_params": 55429,
+   "model": "cnn",
+   "input_shape": [
+    30,
+    107
+   ],
+   "train_args": {
+    "data": "data",
+    "exp": "E13",
+    "dataset": null,
+    "model": "cnn",
+    "features": null,
+    "cv": true,
+    "epochs": 30,
+    "batch": 16,
+    "lr": 0.001,
+    "class_weight": false,
+    "augment": true,
+    "standardize": false,
+    "seed": 42,
+    "quiet": true,
+    "final": false,
+    "threads": 1
+   },
+   "model_desc": "1D-CNN (합성곱 2층 + max pool)",
+   "layers": [
+    [
+     "Conv1d k=5",
+     "107→64 채널\nBatchNorm·ReLU"
+    ],
+    [
+     "Conv1d k=5",
+     "64→64 채널\nBatchNorm·ReLU"
+    ],
+    [
+     "Global max pool",
+     "시간축 30→1\n펀치 위치에 무관"
+    ],
+    [
+     "Dropout 0.3",
+     "→ Linear 64→5"
+    ],
+    [
+     "Softmax",
+     "5클래스 확률"
+    ]
+   ],
+   "windows": {
+    "guard": 1025,
+    "jab": 231,
+    "cross": 103,
+    "hook": 236,
+    "uppercut": 458,
+    "_total": 2053
+   }
+  }
+ },
+ "failure_summary": {
+  "E0": {
+   "acc": 0.3228113440197287,
+   "macro_f1": 0.26565238762143284
+  },
+  "E8": {
+   "acc": 0.6502679006332197,
+   "macro_f1": 0.4997099660755585
+  },
+  "E12": {
+   "acc": 0.6405260594252313,
+   "macro_f1": 0.49520931502314464
+  }
+ }
+}

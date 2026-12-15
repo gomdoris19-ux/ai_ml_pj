@@ -1,0 +1,8 @@
+
+=== E12: CNN 에서 yaw 정렬 빼기 (E3→E4 에서 F1 −0.08, 측면 0.47→0.19)   [src=processed p1_2=interp+resample+scale+mirror labels=punch feat=shoulder model=cnn]
+  $ scripts/p1_2_post_processing.py --data data --out interp_resample_scale_mirror --no-plot --no-yaw
+  $ scripts/p2_create_dataset.py --data data --exp E12 --source processed --labels punch --features shoulder --seq-len 30 --stride 15 --processed interp_resample_scale_mirror
+  $ scripts/p3_train_mlp.py --data data --exp E12 --model cnn --quiet --cv
+  → val acc 0.762, F1 0.467, CV acc 0.661±0.119, F1 0.451±0.076, 헷갈린 쌍 hook<->uppercut (160)
+
+결과 표 → D:\김민\인지머\boxing_punch_recognition\results\experiments.csv

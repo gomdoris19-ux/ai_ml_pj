@@ -1,0 +1,13 @@
+Device: cpu
+X_train (3351, 30, 99), X_val (704, 30, 99), model=mlp, classes=['jab', 'cross', 'hook', 'uppercut']
+
+Best epoch 7: val acc 0.457, macro-F1 0.301, 가장 많이 헷갈린 쌍: hook<->uppercut (93)
+  fold 0: acc 0.385, macro-F1 0.260 (n=553, epoch 30, 참고: fold 로 고른 최고 epoch acc 0.495)
+  fold 1: acc 0.361, macro-F1 0.293 (n=1151, epoch 30, 참고: fold 로 고른 최고 epoch acc 0.480)
+  fold 2: acc 0.285, macro-F1 0.233 (n=705, epoch 30, 참고: fold 로 고른 최고 epoch acc 0.448)
+  fold 3: acc 0.345, macro-F1 0.288 (n=881, epoch 30, 참고: fold 로 고른 최고 epoch acc 0.430)
+  fold 4: acc 0.229, macro-F1 0.202 (n=765, epoch 30, 참고: fold 로 고른 최고 epoch acc 0.254)
+CV: acc 0.321±0.057, macro-F1 0.255±0.034, 가장 많이 헷갈린 쌍: hook<->uppercut (983)
+trainval 전체 재학습 (4055창, 30 epoch, train acc 0.874) → D:\김민\인지머\boxing_punch_recognition\checkpoints\E0_final.pth
+
+저장: D:\김민\인지머\boxing_punch_recognition\results\E0\metrics.json, D:\김민\인지머\boxing_punch_recognition\checkpoints\E0.pth

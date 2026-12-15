@@ -1,0 +1,30 @@
+done seeds/E8_s1
+done seeds/E8_s2
+done seeds/E11_s1
+done seeds/E11_s2
+done seeds/E12_s1
+done seeds/E12_s2
+done seeds/E3_s1
+done seeds/E3_s2
+done seeds/E4_s1
+done seeds/E4_s2
+done seeds/E5_s1
+done seeds/E5_s2
+done seeds/E6_s1
+done seeds/E6_s2
+done seeds/E2_s1
+done seeds/E2_s2
+# seed 를 바꿔 다시 학습한 CV macro-F1
+
+같은 데이터·같은 fold, 학습 seed(가중치 초기값·배치 순서·증강)만 다름. 42 = 실험 표의 원래 실행.
+
+| 실험 | seed 42 | seed 1 | seed 2 | 평균 | seed 간 표준편차 |
+|---|---|---|---|---|---|
+| E8 | 0.439 | 0.455 | 0.411 | **0.435** | 0.018 |
+| E11 | 0.462 | 0.411 | 0.459 | **0.444** | 0.023 |
+| E12 | 0.451 | 0.448 | 0.438 | **0.446** | 0.005 |
+| E3 | 0.362 | 0.342 | 0.323 | **0.342** | 0.016 |
+| E4 | 0.332 | 0.313 | 0.313 | **0.319** | 0.009 |
+| E5 | 0.301 | 0.327 | 0.306 | **0.311** | 0.011 |
+| E6 | 0.358 | 0.363 | 0.336 | **0.352** | 0.012 |
+| E2 | 0.323 | 0.331 | 0.328 | **0.327** | 0.003 |

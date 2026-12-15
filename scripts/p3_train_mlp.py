@@ -410,6 +410,13 @@ def main(argv=None):
                             "checkpoint": str(fpath.relative_to(ROOT)).replace("\\", "/")}
         print(f"trainval 전체 재학습 ({len(ytv)}창, {be} epoch, train acc {h['train_acc'][-1]:.3f}) → {fpath}")
 
+    # --cv 없이 --final 만 다시 돌렸으면 전에 계산한 k-fold 결과를 지우지 않고 넘겨받는다 (같은 데이터셋일 때만)
+    old_path = res_dir / "metrics.json"
+    if not args.cv and old_path.exists():
+        with open(old_path, encoding="utf-8") as f:
+            old = json.load(f)
+        if "cv" in old and old.get("dataset") == ds_cfg:
+            metrics["cv"] = old["cv"]
     save_json(metrics, res_dir / "metrics.json")
     print(f"\n저장: {res_dir / 'metrics.json'}, {ckpt_path}")
     return metrics
