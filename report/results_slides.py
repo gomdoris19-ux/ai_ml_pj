@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pptx.dml.color import RGBColor
 from pptx_helpers import (text, box, arrow, image, table, bar_chart, todo, notes,
-                          BLUE, TEXT, MUTED, LIGHT, WARN, GOOD, GREY_BG, WHITE, LEFT, WIDTH, CONTENT_TOP)
+                          BLUE, ACCENT, INK, SOFT, TEXT, MUTED, LIGHT, WARN, GOOD, GREY_BG, WHITE, LEFT, WIDTH, CONTENT_TOP)
 from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
 from pptx.util import Pt
@@ -86,7 +86,7 @@ def s_exp_table(deck, S, names, part):
     table(sl, rows, LEFT, CONTENT_TOP + 2, WIDTH, col_w=[0.55, 3.1, 2.0, 1.15, 3.4], size=10, row_h=rh,
           bold_first_col=True, highlight_rows=hl, cell_colors=colors, align=["c", "l", "l", "c", "l"])
     text(sl, LEFT, 498, WIDTH, 24,
-         "CV macro-F1 = 5-fold 평균 ± 표준편차. 초록/빨강 = 비교 기준 실험보다 0.01 넘게 오름/내림. 파란 줄 = 최종 모델",
+         "CV macro-F1 = 5-fold 평균 ± 표준편차. 초록/빨강 = 비교 기준 실험보다 0.01 넘게 오름/내림. 주황 줄 = 최종 모델",
          size=10, color=MUTED)
 
 
@@ -94,7 +94,7 @@ def s_exp_chart(deck, S):
     E, F = S["exps"], S["final"]
     names = [n for n in ORDER if n in E and E[n].get("cv_f1") is not None]
     sl = deck.slide(SEC2, "결과: 실험별 CV macro-F1 과 fold 별 변화")
-    pc = {i: (BLUE if n == F else (MUTED if n == "E0" else RGBColor(0x8F, 0xB8, 0xDE))) for i, n in enumerate(names)}
+    pc = {i: (BLUE if n == F else (MUTED if n == "E0" else SOFT)) for i, n in enumerate(names)}
     bar_chart(sl, LEFT, CONTENT_TOP, 470, 300, names, [("CV macro-F1", [E[n]["cv_f1"] for n in names])],
               title="5-fold 평균 macro-F1", number_format="0.000", point_colors=pc, gap=40)
     # fold 별 선 그래프
@@ -118,7 +118,7 @@ def s_exp_chart(deck, S):
     ch.legend.include_in_layout = False
     ch.value_axis.major_gridlines.format.line.color.rgb = RGBColor(0xDD, 0xDD, 0xDD)
     ch.value_axis.tick_labels.font.color.rgb = MUTED
-    cols = [BLUE, RGBColor(0x8F, 0xB8, 0xDE), RGBColor(0xF0, 0xA2, 0x02), MUTED, WARN]
+    cols = [ACCENT, INK, SOFT, MUTED, WARN]
     for j, s in enumerate(ch.plots[0].series):
         s.format.line.color.rgb = cols[j % 5]
         s.format.line.width = Pt(1.5)
@@ -143,7 +143,7 @@ def s_problem_shrank(deck, S):
         va = [p["get"](E[a], c) for c in cats]
         vb = [p["get"](E[b], c) for c in cats]
         bar_chart(sl, x, CONTENT_TOP, w, 260, cats, [(a, va), (b, vb)], title=p["title"], number_format="0.00",
-                  colors=[RGBColor(0xB8, 0xC4, 0xCE), BLUE], max_val=p.get("max", 1.0), label_size=9)
+                  colors=[RGBColor(0xC3, 0xC9, 0xD1), BLUE], max_val=p.get("max", 1.0), label_size=9)
         text(sl, x, CONTENT_TOP + 268, w, 120, p["msg"], size=11)
 
 
@@ -162,7 +162,7 @@ def s_final_vs_base(deck, S):
     cats = ["jab", "cross", "hook", "uppercut"]
     bar_chart(sl, 540, CONTENT_TOP, 380, 230, cats,
               [("E0", [e0["f1"].get(c) or 0 for c in cats]), (F, [ef["f1"].get(c) or 0 for c in cats])],
-              title="펀치 클래스별 F1 (k-fold 전체 예측)", colors=[RGBColor(0xB8, 0xC4, 0xCE), BLUE], max_val=1.0)
+              title="펀치 클래스별 F1 (k-fold 전체 예측)", colors=[RGBColor(0xC3, 0xC9, 0xD1), BLUE], max_val=1.0)
     text(sl, LEFT, 330, 470, 80, S.get("base_msg", ""), size=12)
     todo(sl, 540, 360, 380, 140, "테스트(내 영상) 비교: 창·프레임·펀치 단위 정확도, macro-F1\n(tools/run_test_demo.py eval → results/test_summary.md)")
     notes(sl, "E0 은 영상 라벨이라 guard 가 없는 4클래스다. 클래스 수가 달라 macro-F1 을 그대로 비교하면 E0 에 유리할 수 있어 펀치 클래스별 F1 도 함께 보였다.")
@@ -277,7 +277,7 @@ def s_repro(deck, S):
             "python tools/run_test_demo.py prep --date YYYY-MM-DD\n"
             "python tools/run_test_demo.py eval")
     tb = text(sl, 490, CONTENT_TOP - 4, 430, 280, code, size=10, color=RGBColor(0xE6, 0xED, 0xF3),
-              fill=RGBColor(0x26, 0x32, 0x38), margin=10)
+              fill=INK, margin=10)
     for p in tb.text_frame.paragraphs:
         for r in p.runs:
             r.font.name = "Consolas"

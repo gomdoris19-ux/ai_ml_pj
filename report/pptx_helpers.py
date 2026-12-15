@@ -1,69 +1,123 @@
-"""보고서 템플릿(Final_Project_Report_Template.pptx) 위에 슬라이드를 만드는 도구 (python-pptx)."""
-import copy
+"""보고서 슬라이드를 만드는 도구 (python-pptx). 템플릿 없이 빈 16:9 (960×540pt) 에서 시작한다.
+
+디자인: 흰 바탕 + 짙은 남색(INK) 제목·표 머리글 + 주황(ACCENT) 강조. 글꼴은 맑은 고딕 (테마 글꼴로 지정).
+머리글: 왼쪽 위 '번호 · 절 이름', 그 아래 제목, 오른쪽 위 원 안의 쪽 번호. 내용은 y=112pt 부터.
+"""
 from pptx import Presentation
 from pptx.util import Pt, Emu
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION
 
-BLUE = RGBColor(0x00, 0x6C, 0xB8)
-TEXT = RGBColor(0x45, 0x45, 0x45)
-MUTED = RGBColor(0x7A, 0x87, 0x94)
-LIGHT = RGBColor(0xEA, 0xF2, 0xFA)     # 연한 파랑 (카드 배경)
+INK = RGBColor(0x1F, 0x2A, 0x44)       # 제목·표 머리글·표지 바탕
+ACCENT = RGBColor(0xD9, 0x54, 0x1E)    # 강조 (소제목, 최종 모델)
+BLUE = ACCENT                          # 이전 이름 (다른 파일 호환)
+SOFT = RGBColor(0xF4, 0xBE, 0x9E)      # 강조의 옅은 색 (다른 실험 막대)
+TEXT = RGBColor(0x37, 0x3F, 0x4C)
+MUTED = RGBColor(0x7B, 0x87, 0x94)
+LIGHT = RGBColor(0xFD, 0xEF, 0xE7)     # 옅은 주황 (카드·강조 행)
 WARN = RGBColor(0xC0, 0x39, 0x2B)      # 문제·실패 강조
 GOOD = RGBColor(0x1E, 0x84, 0x49)      # 개선 강조
 GREY_BG = RGBColor(0xF3, 0xF4, 0xF6)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 PLACEHOLDER_FILL = RGBColor(0xFF, 0xF4, 0xD6)   # '촬영 후 추가' 칸
+FONT = "맑은 고딕"
 
+SLIDE_W, SLIDE_H = 960, 540
 CONTENT_TOP = 112   # pt, 제목 아래 내용 시작
 LEFT = 40
 RIGHT = 920
 WIDTH = RIGHT - LEFT
 
 
-class Deck:
-    def __init__(self, template):
-        self.prs = Presentation(template)
-        s = self.prs.slides
-        self.cover, self.contents, self.thanks = s[0], s[1], s[6]
-        self._proto = s[2]                       # 내용 슬라이드 원형 (머리글 텍스트 상자 2개)
-        self._layout = self._proto.slide_layout
-        self._new = []
+def _set_theme_font(prs, face):
+    """테마의 제목·본문 글꼴(라틴·동아시아)을 face 로 → 표·차트·글상자 모두 같은 글꼴."""
+    from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+    theme = prs.slide_master.part.part_related_by(RT.THEME)
+    xml = theme.blob.decode("utf-8")
+    import re
+    for tag in ("latin", "ea"):
+        xml = re.sub(rf'<a:{tag} typeface="[^"]*"', f'<a:{tag} typeface="{face}"', xml)
+    theme._blob = xml.encode("utf-8")
 
-    # ---- 슬라이드 ----
+
+class Deck:
+    """표지 · 구성 · 내용 슬라이드들 · 감사 순서. slide() 로 내용 슬라이드를 더한다."""
+
+    def __init__(self):
+        self.prs = Presentation()
+        self.prs.slide_width = Pt(SLIDE_W)
+        self.prs.slide_height = Pt(SLIDE_H)
+        _set_theme_font(self.prs, FONT)
+        self._blank = self.prs.slide_layouts[6]
+        self.cover = self._add()
+        self.contents = self._add()
+        self._new = []
+        self._sections = []          # 내용 슬라이드마다 절 번호
+
+    def _add(self):
+        return self.prs.slides.add_slide(self._blank)
+
+    def page(self, sl):
+        return list(self.prs.slides).index(sl) + 1
+
+    # ---- 내용 슬라이드 ----
     def slide(self, section, title):
-        sl = self.prs.slides.add_slide(self._layout)
-        for sh in self._proto.shapes:                 # 슬라이드 번호 + 머리글 텍스트 상자 2개 (python-pptx 는 번호 칸을 복사하지 않음)
-            if sh.shape_type in (14, 17):
-                sl.shapes._spTree.append(copy.deepcopy(sh._element))
-        boxes = [sh for sh in sl.shapes if sh.shape_type == 17]
-        _set_runs(boxes[0], section)
-        _set_runs(boxes[1], title)
+        """section = '01  데이터셋  Dataset' (두 칸 띄어쓰기로 번호·한글·영문)."""
+        sl = self._add()
+        num, ko, en = (section.split("  ") + ["", ""])[:3]
+        text(sl, LEFT, 24, 700, 22, [[(num, {"bold": True, "color": ACCENT}), ("   " + ko, {"bold": True, "color": INK}),
+                                      ("   " + en, {"color": MUTED})]], size=11, margin=0)
+        text(sl, LEFT, 44, 820, 44, title, size=24, bold=True, color=INK, margin=0, anchor="m", name="Title")
+        pg = self.page(sl)
+        c = sl.shapes.add_shape(MSO_SHAPE.OVAL, Pt(888), Pt(24), Pt(32), Pt(32))
+        _plain(c, INK)
+        _shape_text(c, f"{pg}", 11, WHITE, bold=True)
         self._new.append(sl)
+        self._sections.append(num)
         return sl
 
-    def finish(self, out):
-        """템플릿의 빈 내용 슬라이드 4장을 지우고, 순서: 표지 · 구성 · 새 슬라이드 · 감사."""
-        lst = self.prs.slides._sldIdLst
-        ids = list(lst)
-        keep_first, drop, last = ids[:2], ids[2:6], ids[6]
-        for el in drop:
-            rid = el.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id")
-            self.prs.part.drop_rel(rid)
-            lst.remove(el)
-        lst.remove(last)
-        lst.append(last)
+    def finish(self, out, thanks=None):
+        sl = self._add()
+        if thanks:
+            thanks(self, sl)
         self.prs.save(out)
 
 
-def _set_runs(shape, text):
-    p = shape.text_frame.paragraphs[0]
-    runs = p.runs
-    runs[0].text = text
-    for r in runs[1:]:
-        r.text = ""
+def _plain(shp, fill):
+    shp.fill.solid()
+    shp.fill.fore_color.rgb = fill
+    shp.line.fill.background()
+    shp.shadow.inherit = False
+
+
+def _shape_text(shp, s, size, color, bold=False):
+    tf = shp.text_frame
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    r = p.add_run()
+    r.text = s
+    r.font.size = Pt(size)
+    r.font.bold = bold
+    r.font.color.rgb = color
+
+
+def fill_bg(sl, color):
+    bg = sl.background.fill
+    bg.solid()
+    bg.fore_color.rgb = color
+
+
+def circle(sl, x, y, d, fill, label="", size=12, color=WHITE, bold=True):
+    c = sl.shapes.add_shape(MSO_SHAPE.OVAL, Pt(x), Pt(y), Pt(d), Pt(d))
+    _plain(c, fill)
+    if label:
+        _shape_text(c, label, size, color, bold)
+    return c
 
 
 # ---- 요소 ----
@@ -126,7 +180,6 @@ def _bullet(p, level):
 
 
 def box(sl, x, y, w, h, fill=LIGHT, line=None, radius=True):
-    from pptx.enum.shapes import MSO_SHAPE
     shp = sl.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE,
                               Pt(x), Pt(y), Pt(w), Pt(h))
     shp.fill.solid()
@@ -144,7 +197,6 @@ def box(sl, x, y, w, h, fill=LIGHT, line=None, radius=True):
 
 
 def arrow(sl, x, y, w, h, color=MUTED):
-    from pptx.enum.shapes import MSO_SHAPE
     shp = sl.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Pt(x), Pt(y), Pt(w), Pt(h))
     shp.fill.solid()
     shp.fill.fore_color.rgb = color
@@ -162,7 +214,7 @@ def image(sl, path, x, y, w=None, h=None):
     return sl.shapes.add_picture(str(path), Pt(x), Pt(y), **kw)
 
 
-def table(sl, rows, x, y, w, col_w=None, size=11, header_fill=BLUE, row_h=18, bold_first_col=False,
+def table(sl, rows, x, y, w, col_w=None, size=11, header_fill=INK, row_h=18, bold_first_col=False,
           highlight_rows=(), highlight_fill=LIGHT, cell_colors=None, align=None):
     """rows[0] = 머리글. col_w = 비율 목록. cell_colors = {(r, c): RGBColor} 글자색. align = 열별 'l'/'c'/'r'."""
     nr, nc = len(rows), len(rows[0])
@@ -252,7 +304,7 @@ def bar_chart(sl, x, y, w, h, cats, series, title=None, colors=None, number_form
     ca = ch.category_axis
     ca.tick_labels.font.size = Pt(label_size)
     ca.format.line.color.rgb = RGBColor(0xBB, 0xBB, 0xBB)
-    colors = colors or [BLUE, RGBColor(0x8F, 0xB8, 0xDE), RGBColor(0xF0, 0xA2, 0x02), MUTED, WARN]
+    colors = colors or [ACCENT, INK, SOFT, MUTED, WARN]
     for i, s in enumerate(plot.series):
         s.format.fill.solid()
         s.format.fill.fore_color.rgb = colors[i % len(colors)]

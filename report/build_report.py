@@ -1,4 +1,4 @@
-"""기술 보고서 초안 만들기: 템플릿 + report/stats.json + 그림 → report/Final_Report_draft.pptx
+"""기술 보고서 초안 만들기: report/stats.json + 그림 → report/Final_Report_draft.pptx (템플릿 없이 자체 디자인)
 
   (python-pptx 가 있는 python) report/build_report.py
 
@@ -11,11 +11,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-from pptx_helpers import (Deck, text, box, arrow, image, table, bar_chart, todo, notes,  # noqa: E402
-                          BLUE, TEXT, MUTED, LIGHT, WARN, GOOD, GREY_BG, WHITE, LEFT, WIDTH, CONTENT_TOP)
+from pptx_helpers import (Deck, text, box, arrow, image, table, bar_chart, todo, notes, fill_bg, circle,  # noqa: E402
+                          BLUE, ACCENT, INK, SOFT, TEXT, MUTED, LIGHT, WARN, GOOD, GREY_BG, WHITE, LEFT, WIDTH,
+                          CONTENT_TOP)
 from pptx.dml.color import RGBColor  # noqa: E402
 
-TEMPLATE = ROOT.parent / "Final_Project_Report_Template.pptx"
 OUT = HERE / "Final_Report_draft.pptx"
 S = json.load(open(HERE / "stats.json", encoding="utf-8"))
 D, E, FINAL = S["dataset"], S["exps"], S["final"]
@@ -40,14 +40,74 @@ def f2(x):
 # ============================================================================
 def cover(deck):
     s = deck.cover
-    for sh in s.shapes:
-        if sh.has_text_frame and sh.text_frame.text.strip() == "Final Project":
-            sh.text_frame.paragraphs[0].runs[0].text = "Final Project · 20195340 김민"
-            sh.width = sh.width * 3
-    text(s, 48, 318, 640, 70,
-         [("카메라 한 대로 섀도복싱 펀치 분류", {"size": 22, "bold": True, "color": WHITE}),
-          ("MediaPipe 3D 키포인트 → guard · jab · cross · hook · uppercut", {"size": 14, "color": RGBColor(0xCA, 0xE3, 0xF5)})],
-         margin=0)
+    fill_bg(s, INK)
+    text(s, 60, 70, 600, 24, [[("FINAL PROJECT", {"bold": True, "color": ACCENT}),
+                                ("   인공지능과 머신러닝 · 기술 보고서", {"color": RGBColor(0xC9, 0xD1, 0xDE)})]], size=13, margin=0)
+    text(s, 60, 112, 560, 130, [("카메라 한 대로", {}), ("섀도복싱 펀치 분류", {})],
+         size=40, bold=True, color=WHITE, margin=0, spacing=2)
+    text(s, 60, 252, 540, 50, [("MediaPipe 3D 키포인트 시퀀스 → 1D-CNN 으로 다섯 동작을 구분하고,", {}),
+                               ("처음 보는 사람에 대해 얼마나 맞히는지 · 어디서 틀리는지를 분석", {})],
+         size=14, color=RGBColor(0xC9, 0xD1, 0xDE), margin=0, spacing=2)
+    text(s, 60, 440, 500, 40, [[("20195340  김민", {"bold": True, "color": WHITE}),
+                                ("    중앙대학교", {"color": RGBColor(0xC9, 0xD1, 0xDE)})]], size=15, margin=0)
+    # 오른쪽: 다섯 클래스 (원 = 이 보고서의 표시)
+    labels = [("guard", "가드 자세"), ("jab", "앞손 스트레이트"), ("cross", "뒷손 스트레이트"),
+              ("hook", "옆으로 휘두름"), ("uppercut", "아래에서 위로")]
+    y0 = 92
+    for i, (en, ko) in enumerate(labels):
+        y = y0 + i * 64
+        box(s, 640, y, 260, 52, fill=RGBColor(0x2B, 0x38, 0x56))
+        circle(s, 652, y + 10, 32, ACCENT if i else RGBColor(0x6B, 0x78, 0x93), str(i), size=13)
+        text(s, 696, y + 6, 200, 42, [(en, {"bold": True, "color": WHITE, "size": 15}),
+                                      (ko, {"color": RGBColor(0xC9, 0xD1, 0xDE), "size": 11})], margin=0, spacing=0)
+    fin = E.get(FINAL, {})
+    base = E.get("E0", {})
+    if fin.get("cv_f1") is not None and base.get("cv_f1") is not None:
+        text(s, 640, 418, 260, 60, [[("CV macro-F1  ", {"color": RGBColor(0xC9, 0xD1, 0xDE), "size": 12}),
+                                     (f"{base['cv_f1']:.3f} → ", {"color": RGBColor(0xC9, 0xD1, 0xDE), "size": 16}),
+                                     (f"{fin['cv_f1']:.3f}", {"bold": True, "color": ACCENT, "size": 22})],
+                                    ("베이스라인 MLP → 최종 1D-CNN (사람 단위 5-fold)", {"color": RGBColor(0x9A, 0xA5, 0xB8), "size": 10})],
+             margin=0, spacing=0)
+
+
+SECTIONS = [("01", "데이터셋", "Dataset", "문제와 라벨 · 데이터 획득 · 어려움과 해결 · 데이터 구성 · 전처리 · 테스트 독립성"),
+            ("02", "모델과 실험", "Model & Experiments", "평가 기준 · 실험 표 · 결과 · 최종 모델 vs 베이스라인 · 구조"),
+            ("03", "분석과 시각화", "Analysis & Visualization", "혼동 행렬 · 실패 위치 · 틀린 창 다시 보기 · 다른 조건 · 해결 방안 · 시각화"),
+            ("04", "재현성", "Reproducibility", "GitHub 레포 · README · 재실행 순서 · 재현 확인")]
+
+
+def contents(deck):
+    s = deck.contents
+    text(s, LEFT, 24, 700, 22, [[("CONTENTS", {"bold": True, "color": ACCENT})]], size=11, margin=0)
+    text(s, LEFT, 44, 820, 44, "구성", size=24, bold=True, color=INK, margin=0, anchor="m")
+    circle(s, 888, 24, 32, INK, "2", size=11)
+    pages = {}
+    for sec, sl in zip(deck._sections, deck._new):
+        pages.setdefault(sec, []).append(deck.page(sl))
+    w, gap = 205, 20
+    for i, (num, ko, en, items) in enumerate(SECTIONS):
+        x = LEFT + i * (w + gap)
+        box(s, x, CONTENT_TOP + 8, w, 360, fill=GREY_BG)
+        pg = pages.get(num, [])
+        text(s, x + 18, CONTENT_TOP + 26, w - 36, 60, num, size=40, bold=True, color=ACCENT, margin=0)
+        text(s, x + 18, CONTENT_TOP + 92, w - 36, 60, [(ko, {"bold": True, "color": INK, "size": 19}),
+                                                      (en, {"color": MUTED, "size": 11})], margin=0, spacing=2)
+        text(s, x + 18, CONTENT_TOP + 160, w - 36, 160,
+             [(it, {"bullet": True}) for it in items.split(" · ")], size=12, color=TEXT, margin=0, spacing=5)
+        if pg:
+            text(s, x + 18, CONTENT_TOP + 330, w - 36, 22, (f"{pg[0]}–{pg[-1]}쪽" if len(pg) > 1 else f"{pg[0]}쪽"), size=11, bold=True, color=MUTED, margin=0)
+
+
+def thanks(deck, s):
+    fill_bg(s, INK)
+    text(s, 60, 190, 600, 70, "감사합니다", size=44, bold=True, color=WHITE, margin=0)
+    text(s, 60, 262, 600, 30, "Thank you", size=18, color=ACCENT, bold=True, margin=0)
+    text(s, 60, 440, 840, 40, [[("코드 · 모델 · 결과   ", {"color": RGBColor(0x9A, 0xA5, 0xB8)}),
+                                ("GitHub 주소 (제출 전 기입)", {"color": WHITE, "bold": True})]], size=13, margin=0)
+    for i, c in enumerate(CLS):
+        x = 640 + i * 56
+        circle(s, x + 8, 200, 34, ACCENT if i else RGBColor(0x6B, 0x78, 0x93), str(i), size=12)
+        text(s, x - 6, 240, 62, 18, c, size=10, color=RGBColor(0xC9, 0xD1, 0xDE), align="c", margin=0)
 
 
 # ============================================================================
@@ -81,9 +141,9 @@ def s_problem(deck):
 def s_acquisition(deck):
     sl = deck.slide(SEC1, "데이터 획득: YouTube 강습 영상 83개 후보에서 23개 영상·103구간")
     # 깔때기
-    steps = [("후보 목록", "83개", "검색: shadow boxing follow along,\n펀치별 강습 · 전신·고정 카메라 여부 표시"),
+    steps = [("후보 목록", "83개", "검색: shadow boxing follow along,\n펀치별 강습 · 전신·고정 여부 표시"),
              ("받음", "54개", "61개를 골라 직접 다운로드\n(로그인·봇 확인은 우회하지 않음)\n비공개·삭제 7개"),
-             ("자동 선별", "구간 제안", "screen_candidates.py: 한 사람·전신·고정 카메라·\n펀치 피크 5개 이상인 5초+ 구간"),
+             ("자동 선별", "구간 제안", "screen_candidates.py:\n한 사람·전신·고정 카메라 ·\n펀치 피크 5개 이상인 5초+ 구간"),
              ("눈으로 확인", f"{D['n_videos']}개 영상", f"{D['n_segments']}구간 · {D['n_persons']}명\n두 사람·말하기·틀린 시범 제외")]
     x, w, gap = LEFT, 205, 20
     for i, (h, big, sub) in enumerate(steps):
@@ -211,7 +271,7 @@ def s_test_independence(deck):
 
 # ============================================================================
 def main():
-    deck = Deck(TEMPLATE)
+    deck = Deck()
     cover(deck)
     s_problem(deck)
     s_acquisition(deck)
@@ -223,7 +283,8 @@ def main():
     import results_slides
     story.add_story(S)
     results_slides.build(deck, S, ROOT)
-    deck.finish(OUT)
+    contents(deck)
+    deck.finish(OUT, thanks)
     print("→", OUT, f"(내용 슬라이드 {len(deck._new)}장)")
 
 
