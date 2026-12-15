@@ -35,3 +35,6 @@ PROMPT_*.md
 # frames/: YouTube 영상 캡처 (저작권 — 확인용으로만 쓰고 올리지 않음), cache/: 다시 만들 수 있는 선별 키포인트
 results/screening/frames/
 results/screening/cache/
+
+# ---- seed 잡음 확인용 재학습 (tools/seed_runs.py) — 요약만 results/seed_summary.md 로 올림 ----
+checkpoints/seeds/

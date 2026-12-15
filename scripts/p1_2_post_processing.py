@@ -274,6 +274,7 @@ def process_video(row, paths, out_dir, args):
         print(f"  !! {vid}: 남은 프레임 없음 (검출률 {info['detection_rate']:.0%}) → 건너뜀")
         return info
 
+    base_xyz = xyz          # 펀치 검출용: 크기·반전·yaw 를 적용하기 전 (실험 변형과 무관하게 라벨을 고정)
     torso, yaw, mirrored = None, None, False
     if args.scale:
         xyz, torso = normalize_scale(xyz)
@@ -292,7 +293,7 @@ def process_video(row, paths, out_dir, args):
     # --- 펀치 구간 자동 검출: 항상 보간+30fps 시퀀스에서 (실험 플래그와 무관하게 라벨을 고정)
     if args.annotate:
         if args.interp and args.resample:
-            dxyz, dt_, dseg = xyz, times, seg
+            dxyz, dt_, dseg = base_xyz, times, seg
         else:
             dxyz, _, dt_, dseg, _, _, _ = clean_sequence(raw, True, True, args.max_gap, args.min_seg, args.fps)
         if row["stance"] == "southpaw":

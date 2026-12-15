@@ -13,6 +13,7 @@
   - --final: trainval 전체로 다시 학습한 최종 모델 checkpoints/<exp>_final.pth (테스트 평가는 이 모델로)
   - --class-weight: guard 창이 많아 펀치 recall 이 낮을 때 쓰는 클래스 가중치 (실험용, 기본 꺼짐)
   - --standardize: 학습 데이터 평균·표준편차로 특징 표준화 (실험용, 기본 꺼짐)
+  - --augment: 학습 때 무작위 회전(±20°)·크기(±10%)·좌표 잡음 증강 (실험용, 기본 꺼짐. --standardize 와 함께 쓰지 않음)
   - 출력: results/<exp>/metrics.json, confusion_matrix.png, learning_curve.png, val_predictions.csv
           checkpoints/<exp>.pth (모델 이름·입력 크기·라벨·표준화 값을 함께 저장해 p4 가 그대로 불러옴)
 
@@ -142,6 +143,29 @@ def predict_proba(model, X, device, mean=None, std=None, batch=256):
     return np.concatenate(out) if out else np.zeros((0, 0))
 
 
+def augment_batch(X, rot_deg=20.0, scale=0.1, noise=0.01):
+    """학습 때만 쓰는 데이터 증강 (--augment). 창마다 무작위로
+      - 세로축(y) 둘레 회전 ±rot_deg°: yaw 정렬 뒤에도 남는 카메라 각도·몸 방향 차이
+      - 크기 ×(1±scale): 몸통 길이로 정규화한 뒤에도 남는 팔·다리 비율 차이
+      - 좌표 잡음 N(0, noise): MediaPipe 깊이(z) 떨림
+    좌표 99차원(33관절 × xyz, 골반 중심 원점)에만 적용. 어깨 특징(107차원) 중 회전으로 바뀌는 것은
+    '정면에서 보이는 어깨 폭' 하나라 다시 계산한다 (비틀림·팔꿈치 각·손목 높이·속도는 회전·크기에 불변)."""
+    B, T, D = X.shape
+    P = X[..., :99].reshape(B, T, 33, 3)
+    th = (torch.rand(B, device=X.device) * 2 - 1) * np.deg2rad(rot_deg)
+    c, s_ = torch.cos(th)[:, None, None], torch.sin(th)[:, None, None]
+    x, y, z = P[..., 0], P[..., 1], P[..., 2]
+    P2 = torch.stack([c * x + s_ * z, y, -s_ * x + c * z], dim=-1)
+    P2 = P2 * (1 + (torch.rand(B, device=X.device) * 2 - 1) * scale)[:, None, None, None]
+    P2 = P2 + torch.randn_like(P2) * noise
+    out = X.clone()
+    out[..., :99] = P2.reshape(B, T, 99)
+    if D == 107:
+        sh = P2[:, :, 11] - P2[:, :, 12]
+        out[..., 100] = sh[..., 0].abs() / (sh.norm(dim=-1) + 1e-6)
+    return out
+
+
 def train_one(X_train, y_train, X_val, y_val, args, n_classes, device, log_prefix="", select="best"):
     """원본 p3 학습 루프 + 기록. 반환: (model, history, 쓴 epoch, mean, std)
 
@@ -154,6 +178,8 @@ def train_one(X_train, y_train, X_val, y_val, args, n_classes, device, log_prefi
     mean = std = None
     if X_val is None:
         X_val, y_val = X_train[:0], y_train[:0]
+    if args.standardize and args.augment:
+        raise SystemExit('--augment 는 좌표 단위에서 증강하므로 --standardize 와 함께 쓰지 않는다')
     if args.standardize:
         mean, std = standardize_stats(X_train)
         X_train = (X_train - mean) / std
@@ -182,6 +208,8 @@ def train_one(X_train, y_train, X_val, y_val, args, n_classes, device, log_prefi
         tl, tc = 0.0, 0
         for X, y in train_loader:
             X, y = X.to(device), y.to(device)
+            if args.augment:
+                X = augment_batch(X)
             optimizer.zero_grad()
             logits = model(X)
             loss = criterion(logits, y)
@@ -276,6 +304,7 @@ def main(argv=None):
     ap.add_argument("--batch", type=int, default=BATCH_SIZE)
     ap.add_argument("--lr", type=float, default=LEARNING_RATE)
     ap.add_argument("--class-weight", action="store_true")
+    ap.add_argument("--augment", action="store_true", help="학습 때 무작위 회전·크기·잡음 증강 (augment_batch)")
     ap.add_argument("--standardize", action="store_true")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--quiet", action="store_true", help="epoch 별 출력 생략")

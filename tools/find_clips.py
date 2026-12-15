@@ -137,7 +137,7 @@ def main():
         print(f"확인 그림 → {out}")
     if len(claps) != a.n_clips:
         print(f"!! 손뼉이 {a.n_clips}개가 아님 → 그림을 보고 --claps 로 시각을 직접 주세요")
-        return
+        sys.exit(2)
     starts = [first + 0.5] + [c + 0.7 for c in claps[:-1]]
     bounds = [(s, c - 0.3) for s, c in zip(starts, claps)]
     for k, (s, e) in enumerate(bounds):

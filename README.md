@@ -59,14 +59,25 @@ python scripts/p3_train_mlp.py --exp E6 --model mlp --cv
 
 ## 4. 데모 실행
 
+내 테스트·데모 영상(`data/videos/`, GitHub 에는 없음)을 처리하고 최종 모델과 베이스라인을 평가하는 명령은 두 번이다
+(촬영 방법과 파일 이름은 [docs/촬영목록.md](docs/촬영목록.md)).
+
 ```bash
-# 테스트 영상 전체 (split=test)
-python scripts/p4_predict.py --exp E6
-# 콤비네이션 데모 영상: 수동 정답(start,end,label 초 단위)을 주면 틀린 순간을 빨간 테두리로 표시
-python scripts/p4_predict.py --exp E6 --ids combo_demo --gt data/annotations/combo_demo.csv
+python tools/run_test_demo.py prep --date 2026-12-20   # 손뼉으로 클립 경계 → p1 → p1_2 → 라벨 초안·확인 그림
+# (그림을 보고 틀린 피크만 tools/make_punch_labels.py --set 으로 고침)
+python tools/run_test_demo.py eval                     # 라벨 확정 → p2 → p4 --final (최종 모델 + E0) → results/test_summary.md
 ```
 
-출력 (`results/<exp>/test/`): `<id>_overlay.mp4`(원본 영상 + 2D 뼈대 + 예측 라벨 + 확신도 막대 + 펀치 횟수,
+p4 를 직접 부를 때:
+
+```bash
+# 테스트 영상 전체 (split=test). --final = trainval 전체로 다시 학습한 checkpoints/<exp>_final.pth
+python scripts/p4_predict.py --exp FINAL --final
+# 콤비네이션 데모: 정답(start,end,label 초 단위)을 주면 틀린 순간을 빨간 테두리로 표시
+python scripts/p4_predict.py --exp FINAL --final --ids combo_demo --gt data/annotations/combo_demo.csv
+```
+
+출력 (`results/<exp>/test_final/`, 데모는 `predict_final/`): `<id>_overlay.mp4`(원본 영상 + 2D 뼈대 + 예측 라벨 + 확신도 막대 + 펀치 횟수,
 틀리면 빨간 테두리), `<id>_timeline.png`(정답·예측·확신도), `confusion_*.png`, `test_metrics.json`, `per_video.csv`.
 오버레이 영상은 원본 영상이 있어야 만들어진다 (영상은 GitHub 에 올리지 않음).
 
@@ -107,8 +118,16 @@ python scripts/p4_predict.py --exp E6 --ids combo_demo --gt data/annotations/com
 scripts/   p1_create_raw_keypoints.py  p1_2_post_processing.py  p2_create_dataset.py
            p3_train_mlp.py  p4_predict.py  common.py(공통 함수)
 utils/     viser_test.py (원본 3D 시각화)
-tools/     make_synthetic_data.py (파이프라인 확인용 가짜 데이터 — 보고서에 쓰지 않음)
-           screen_candidates.py (YouTube 후보 영상에서 쓸 구간 자동 제안 → results/screening/)
+tools/     screen_candidates.py  YouTube 후보 영상에서 쓸 구간 자동 제안 → results/screening/
+           grab_frames.py        후보 영상의 확인용 프레임 (git 제외)
+           check_stance.py       키포인트로 stance 확인 (몸 기준 앞쪽에 있는 발)
+           make_punch_labels.py  섞인 구간의 펀치별 라벨 (draft → --set 으로 고침 → --final)
+           punch_label_rules.csv 행마다 근거가 분명한 사전 라벨 규칙 (강습 제목·화면 글자)
+           find_clips.py         내 녹화에서 손뼉으로 클립 경계 찾기 → sources.csv
+           make_demo_gt.py       데모 콤비네이션 순서표와 검출 펀치를 맞춰 정답 초안
+           run_test_demo.py      테스트·데모 영상 처리와 평가를 명령 두 번으로 (prep / eval)
+           analyze_failures.py   k-fold 검증 예측으로 실패 분석 → results/failure_analysis/
+           make_synthetic_data.py 파이프라인 확인용 가짜 데이터 (보고서에 쓰지 않음)
 data/      sources.csv  raw_keypoints/  annotations/   (videos/, processed/, dataset/ 는 올리지 않음)
 results/   experiments.csv  <exp>/...
 checkpoints/  <exp>.pth

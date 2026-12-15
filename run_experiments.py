@@ -31,13 +31,13 @@ STEPS = ["interp", "resample", "scale", "mirror", "yaw"]
 
 # 기본 설정. 실험마다 바뀐 것만 덮어쓴다.
 BASE = {"steps": [], "source": "raw", "labels": "video", "features": "raw", "model": "mlp",
-        "class_weight": False, "standardize": False, "seq_len": 30, "stride": 15}
+        "class_weight": False, "standardize": False, "augment": False, "seq_len": 30, "stride": 15}
 
 
 def exp(name, prev, change, **kw):
     cfg = dict(prev["cfg"] if prev else BASE)
     cfg.update(kw)
-    return {"name": name, "change": change, "cfg": cfg}
+    return {"name": name, "change": change, "cfg": cfg, "base": prev["name"] if prev else None}
 
 
 E0 = exp("E0", None, "원본 그대로: MLP, raw 99, 4클래스, 모든 창에 영상 라벨")
@@ -49,11 +49,16 @@ E5 = exp("E5", E4, "southpaw 좌우 반전", steps=STEPS)
 E6 = exp("E6", E5, "어깨 회전 특징 추가 (99 → 107차원)", features="shoulder")
 E7 = exp("E7", E6, "MLP → GRU", model="gru")
 E8 = exp("E8", E6, "MLP → 1D-CNN", model="cnn")
-# 필요할 때만 (--only 로 실행): guard 창이 많아 펀치 recall 이 낮으면
 E9 = exp("E9", E6, "클래스 가중치 (guard 불균형 대응)", class_weight=True)
 
-EXPERIMENTS = [E0, E1, E2, E3, E4, E5, E6, E7, E8, E9]
-DEFAULT_RUN = ["E0", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"]
+# E0~E9 결과를 보고 추가 (2026-12-15): 가장 좋은 E8(1D-CNN)에서 남은 문제를 하나씩 (진단은 experiments.csv)
+E10 = exp("E10", E8, "CNN + 클래스 가중치", class_weight=True)
+E11 = exp("E11", E8, "CNN + 학습 때 데이터 증강 (회전 ±20°·크기 ±10%·잡음)", augment=True)
+E12 = exp("E12", E8, "CNN 에서 yaw 정렬 빼기", steps=["interp", "resample", "scale", "mirror"])
+E13 = exp("E13", E12, "yaw 없이 + 학습 때 데이터 증강", augment=True)
+
+EXPERIMENTS = [E0, E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13]
+DEFAULT_RUN = None      # None = EXPERIMENTS 전부
 
 MANUAL_COLS = ["진단", "바꾼 것", "해석·다음"]
 AUTO_COLS = ["설정", "val_acc", "val_macro_f1", "cv_acc", "cv_macro_f1", "train_acc", "top_confused",
@@ -87,6 +92,8 @@ def describe(cfg):
         parts.append("class_weight")
     if cfg["standardize"]:
         parts.append("standardize")
+    if cfg.get("augment"):
+        parts.append("augment")
     if (cfg["seq_len"], cfg["stride"]) != (30, 15):
         parts.append(f"win={cfg['seq_len']}/{cfg['stride']}")
     return " ".join(parts)
@@ -125,18 +132,27 @@ def run_experiment(e, args, paths, done_p12):
         cmd.append("--class-weight")
     if cfg["standardize"]:
         cmd.append("--standardize")
+    if cfg.get("augment"):
+        cmd.append("--augment")
     run(cmd, log)
 
     if args.with_test:
         run([PY, "scripts/p4_predict.py", "--data", args.data, "--exp", name, "--no-video"], log)
+    return make_row(e, args, paths)
 
+
+def make_row(e, args, paths):
+    """results/<exp>/metrics.json → 결과 표 한 줄."""
+    name, cfg = e["name"], e["cfg"]
     with open(paths["results"] / name / "metrics.json", encoding="utf-8") as f:
         m = json.load(f)
     v = m["val"]
     src = m["cv"]["pooled"] if "cv" in m else v      # 조건별·헷갈린 쌍은 k-fold 전체 예측으로 (표본이 더 많음)
     row = {"exp": name, "바꾼 것": e["change"], "설정": describe(cfg),
            "val_acc": f"{v['accuracy']:.3f}", "val_macro_f1": f"{v['macro_f1']:.3f}",
-           "train_acc": f"{m['final_train_acc']:.3f}",
+           # k-fold 가 있으면 fold 마지막 epoch 의 학습 정확도 평균 (검증 정확도와 같은 기준 → 일반화 격차를 봄)
+           "train_acc": f"{sum(f['train_acc'] for f in m['cv']['folds']) / len(m['cv']['folds']):.3f}" if "cv" in m
+                        else f"{m['final_train_acc']:.3f}",
            "top_confused": src["top_confused"], "acc_by_view": fmt_groups(src["by_view"]),
            "acc_by_stance": fmt_groups(src["by_stance"]),
            "recall_by_class": "; ".join(f"{k} {p['recall']:.2f}" for k, p in src["per_class"].items()),
@@ -194,6 +210,8 @@ def main():
     ap.add_argument("--with-test", action="store_true", help="p4 로 테스트 지표도 계산 (최종 비교 때만)")
     ap.add_argument("--force-p12", action="store_true", help="p1_2 결과가 있어도 다시 처리")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--table-only", action="store_true",
+                    help="학습하지 않고 results/<exp>/metrics.json 으로 결과 표만 다시 만듦 (여러 실험을 따로 돌린 뒤)")
     args = ap.parse_args()
 
     if args.list:
@@ -202,7 +220,7 @@ def main():
         return
 
     paths = get_paths(args.data)
-    names = args.only or DEFAULT_RUN
+    names = args.only or DEFAULT_RUN or [e["name"] for e in EXPERIMENTS]
     todo = [e for e in EXPERIMENTS if e["name"] in names]
     unknown = set(names) - {e["name"] for e in EXPERIMENTS}
     if unknown:
@@ -210,6 +228,13 @@ def main():
 
     done_p12, rows = set(), []
     out_csv = paths["results"] / "experiments.csv"
+    if args.table_only:
+        for e in todo:
+            if (paths["results"] / e["name"] / "metrics.json").exists():
+                rows.append(make_row(e, args, paths))
+        merge_csv(out_csv, rows)
+        print(f"\n결과 표 → {out_csv}")
+        return
     for e in todo:
         try:
             rows.append(run_experiment(e, args, paths, done_p12))
