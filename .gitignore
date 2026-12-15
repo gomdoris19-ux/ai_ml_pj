@@ -38,3 +38,6 @@ results/screening/cache/
 
 # ---- seed 잡음 확인용 재학습 (tools/seed_runs.py) — 요약만 results/seed_summary.md 로 올림 ----
 checkpoints/seeds/
+
+# 개인 시험 공부 자료 (저장소에 올리지 않음)
+docs/서술형_시험_대비.*
