@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 640,
+  "height": 360,
+  "n_frames": 210,
+  "n_frames_reported": 5537,
+  "n_detected": 210,
+  "detection_rate": 1.0,
+  "duration_s": 7.007000000000001,
+  "t_start": 111.5,
+  "t_end": 118.5,
+  "video_id": "uppercut_yt04",
+  "video_path": "videos\\candidates\\gFG3UbMMmWI.mp4",
+  "url": "https://www.youtube.com/watch?v=gFG3UbMMmWI",
+  "stream": null,
+  "source_row": {
+    "video_id": "uppercut_yt04",
+    "file": "videos/candidates/gFG3UbMMmWI.mp4",
+    "url": "https://www.youtube.com/watch?v=gFG3UbMMmWI",
+    "class": "uppercut",
+    "person": "yt_mikegales",
+    "stance": "orthodox",
+    "view": "side",
+    "place": "studio",
+    "date": "",
+    "split": "trainval",
+    "t_start": "111.5",
+    "t_end": "118.5",
+    "note": "어퍼컷 강습 (앞손)"
+  }
+}

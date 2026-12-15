@@ -1,0 +1,31 @@
+{
+  "fps": 29.97,
+  "width": 854,
+  "height": 480,
+  "n_frames": 252,
+  "n_frames_reported": 22423,
+  "n_detected": 252,
+  "detection_rate": 1.0,
+  "duration_s": 8.408408408408409,
+  "t_start": 213.4,
+  "t_end": 221.8,
+  "video_id": "mixed_yt21",
+  "video_path": "videos\\candidates\\bz3Bv1y-mYo.mp4",
+  "url": "https://www.youtube.com/watch?v=bz3Bv1y-mYo",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt21",
+    "file": "videos/candidates/bz3Bv1y-mYo.mp4",
+    "url": "https://www.youtube.com/watch?v=bz3Bv1y-mYo",
+    "class": "mixed",
+    "person": "yt_bz3b",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "213.4",
+    "t_end": "221.8",
+    "note": "R5 1-2-3-2 (화면 글자); feet_out"
+  }
+}

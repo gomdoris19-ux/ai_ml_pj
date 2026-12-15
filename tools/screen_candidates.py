@@ -34,6 +34,7 @@
   python tools/screen_candidates.py                             # 파일이 있는 후보 전부
   python tools/screen_candidates.py --reanalyze                 # 캐시로 기준만 바꿔 다시 분석
   python tools/screen_candidates.py --video some.mp4 --name test  # 후보 목록에 없는 파일 하나
+  python tools/screen_candidates.py --max-minutes 0               # 20분 넘는 영상도 끝까지 (기본은 앞 20분)
 """
 import sys
 import csv
@@ -45,7 +46,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from scipy.ndimage import median_filter
-from scipy.signal import find_peaks
+from scipy.signal import find_peaks, peak_widths
 
 warnings.filterwarnings("ignore", message="All-NaN slice")
 warnings.filterwarnings("ignore", message="Mean of empty slice")
@@ -57,6 +58,7 @@ CAND_CSV = ROOT / "docs" / "youtube_candidates.csv"
 CAND_DIR = ROOT / "data" / "videos" / "candidates"
 OUT = ROOT / "results" / "screening"
 FEET = [27, 28, 31, 32]           # 발목, 발끝
+KNEE_HIP = [23, 24, 25, 26]       # 골반, 무릎 (--body knee)
 VIDEO_EXT = [".mp4", ".webm", ".mkv", ".mov"]
 
 
@@ -99,7 +101,7 @@ def try_download(row):
 # ---------------------------------------------------------------------------
 # 빠른 키포인트 추출
 # ---------------------------------------------------------------------------
-def extract_fast(path, sample_fps, complexity, max_width):
+def extract_fast(path, sample_fps, complexity, max_width, max_minutes=None):
     import mediapipe as mp
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
@@ -112,7 +114,11 @@ def extract_fast(path, sample_fps, complexity, max_width):
     T, det, world, img, diff = [], [], [], [], []
     prev = None
     idx = -1
+    # 긴 영상(방송 90분 등)은 앞부분만 본다: 같은 동작을 반복하므로 앞 20분이면 구간을 찾기에 충분하고 처리 시간을 줄인다
+    max_idx = int(max_minutes * 60 * fps) if max_minutes else None
     while True:
+        if max_idx is not None and idx + 1 >= max_idx:
+            break
         if not cap.grab():
             break
         idx += 1
@@ -158,6 +164,18 @@ def _rolling_median(x, n):
     return median_filter(x, size=max(1, n), mode="nearest")
 
 
+def _rolling_median_by_shot(x, n, cut):
+    """화면 전환(cut) 사이의 화면(샷)마다 따로 이동 중앙값.
+    편집이 많은 강습 영상은 3~5초마다 클로즈업·전신이 바뀌어, 전환을 넘나드는 중앙값은 다른 화면의 값이 섞인다."""
+    x = np.asarray(x, float)
+    out = np.full_like(x, np.nan)
+    edges = np.r_[0, np.flatnonzero(cut), len(x)]
+    for a0, b0 in zip(edges[:-1], edges[1:]):
+        if b0 > a0:
+            out[a0:b0] = _rolling_median(x[a0:b0], min(n, b0 - a0))
+    return out
+
+
 def find_runs(mask):
     m = np.concatenate([[False], np.asarray(mask, bool), [False]])
     d = np.diff(m.astype(int))
@@ -176,6 +194,13 @@ def analyze(s, a):
     head_y = np.nanmin(img[:, 0:11, 1], axis=1) if n else np.zeros(0)
     feet_ok = det & (np.nan_to_num(feet_vis) >= a.feet_vis) & (np.nan_to_num(feet_y, nan=9) <= 1.0) \
         & (np.nan_to_num(head_y, nan=-9) >= 0.0)
+    # 완화 기준 (--body knee): 머리부터 골반·무릎까지 보이면 통과. 모델이 주로 보는 것은 팔·어깨·골반이고,
+    # 따라하기 영상은 화면을 무릎~허벅지에서 자르는 경우가 많아 발 기준으로는 거의 다 탈락했다 (bz3Bv1y-mYo: 피크 412개, 발 보임 1%)
+    knee_vis = np.nanmin(img[:, KNEE_HIP, 2], axis=1) if n else np.zeros(0)
+    knee_y = np.nanmax(img[:, KNEE_HIP, 1], axis=1) if n else np.zeros(0)
+    knee_ok = det & (np.nan_to_num(knee_vis) >= a.feet_vis) & (np.nan_to_num(knee_y, nan=9) <= 1.0) \
+        & (np.nan_to_num(head_y, nan=-9) >= 0.0)
+    body_ok = feet_ok if a.body == "feet" else knee_ok
 
     # 화면 전환: 화면 차이 급변 + 골반 2D 순간 점프
     diff = s["diff"]
@@ -193,8 +218,11 @@ def analyze(s, a):
         return np.linalg.norm(img[:, a_, :2] - img[:, b_, :2], axis=1)
     torso2d = np.linalg.norm(0.5 * (img[:, L_SHOULDER, :2] + img[:, R_SHOULDER, :2])
                              - 0.5 * (img[:, L_HIP, :2] + img[:, R_HIP, :2]), axis=1)
-    body_h = torso2d + 0.5 * (seg2d(25, 27) + seg2d(26, 28))
-    body_med = _rolling_median(body_h, win)
+    if a.body == "feet":
+        body_h = torso2d + 0.5 * (seg2d(25, 27) + seg2d(26, 28))     # 몸통 + 정강이
+    else:
+        body_h = torso2d + 0.5 * (seg2d(23, 25) + seg2d(24, 26))     # 몸통 + 허벅지 (발목이 화면 밖일 수 있음)
+    body_med = _rolling_median_by_shot(body_h, win, cut)     # 화면(샷)마다: 클로즈업→전신 전환을 줌으로 오인하지 않게
     zoom = np.abs(body_h / np.maximum(body_med, 1e-3) - 1) > a.zoom
     zoom &= det
 
@@ -204,18 +232,20 @@ def analyze(s, a):
     dsig = []
     for wi in (L_WRIST, R_WRIST):
         rel = world[:, wi] - mid_sh
-        guard = np.stack([_rolling_median(rel[:, k], win) for k in range(3)], axis=1)
+        guard = np.stack([_rolling_median_by_shot(rel[:, k], win, cut) for k in range(3)], axis=1)
         dsig.append(np.linalg.norm(rel - guard, axis=1) / max(sw, 1e-6))
     dL, dR = dsig
     sig = np.nan_to_num(np.fmax(dL, dR))
     peaks, _ = find_peaks(sig, height=a.peak_height, prominence=a.peak_prominence,
                           distance=max(1, int(round(0.3 * sf))))
+    # 피크 폭: 신호가 피크 높이의 절반 이상인 시간(초). 실제 속도 펀치는 0.2~0.4초, 느린 시범은 팔을 뻗은 채 멈춰 길어진다
+    pw = peak_widths(sig, peaks, rel_height=0.5)[0] / sf if len(peaks) else np.zeros(0)
 
     # 골반 정렬 후 발 앞뒤 (stance), 골반선 각도 (view)
     hip = world[:, L_HIP] - world[:, R_HIP]
     hip_ang = np.degrees(np.arctan2(hip[:, 2], hip[:, 0]))
 
-    good = feet_ok & ~zoom
+    good = body_ok & ~zoom
     # 한 샘플짜리 구멍은 메운다 (5fps 에서 0.2초)
     for a0, b0 in find_runs(~good):
         if b0 - a0 <= 1 and a0 > 0 and b0 < n:
@@ -224,7 +254,8 @@ def analyze(s, a):
 
     segments = []
     for r0, r1 in find_runs(good):
-        pk = peaks[(peaks >= r0) & (peaks < r1)]
+        # 느린 시범(피크 폭 > max_peak_w)은 구간을 만들 때 뺀다 → 느린 시범과 실제 속도 반복이 한 구간으로 합쳐지지 않게
+        pk = peaks[(peaks >= r0) & (peaks < r1) & (pw <= a.max_peak_w)]
         if len(pk) == 0:
             continue
         # 피크 사이가 max_idle 초 넘게 비면 나눔 (설명·휴식 구간)
@@ -256,16 +287,22 @@ def analyze(s, a):
             zl = -s_ * ws[:, L_ANKLE, 0] + c * ws[:, L_ANKLE, 2]
             zr = -s_ * ws[:, R_ANKLE, 0] + c * ws[:, R_ANKLE, 2]
             lead_left = float(np.nanmean(zl < zr))
+            pw_med = float(np.median(pw[np.searchsorted(peaks, g)]))      # g 는 peaks 의 부분집합
+            feet_seg = float(feet_ok[m].mean())
             segments.append({"t_start": round(float(t0), 1), "t_end": round(float(t1), 1),
-                             "n_peaks": int(len(g)), "punch_hand_L": round(handL, 2),
+                             "feet_rate": round(feet_seg, 2), "feet_out": int(feet_seg < 0.9),
+                             # 펀치 손 비율이 0.2~0.8 이면 앞손·뒷손 펀치가 섞인 구간 → 한 클래스가 아니라 펀치마다 라벨(<id>.csv)
+                             "mixed": int(a.mixed_lo < handL < a.mixed_hi),
+                             "n_peaks": int(len(g)), "punch_hand_L": round(handL, 2), "peak_w": round(pw_med, 2),
                              "det_rate": round(det_rate, 3), "hip_angle": round(float(ang), 1),
                              "view_guess": view, "lead_left_frac": round(lead_left, 2),
                              "stance_guess": "orthodox" if lead_left >= 0.5 else "southpaw",
                              "peaks_t": [round(float(t[p]), 2) for p in g]})
     stats = {"duration_s": round(float(t[-1]) if n else 0.0, 1), "det_rate": round(float(det.mean()) if n else 0, 3),
-             "feet_rate": round(float(feet_ok.mean()) if n else 0, 3), "n_cuts": int(cut.sum()),
+             "feet_rate": round(float(feet_ok.mean()) if n else 0, 3),
+             "knee_rate": round(float(knee_ok.mean()) if n else 0, 3), "n_cuts": int(cut.sum()),
              "zoom_rate": round(float(zoom.mean()) if n else 0, 3), "n_peaks": int(len(peaks))}
-    series = {"feet_ok": feet_ok, "cut": cut, "zoom": zoom, "body_h": body_h, "body_med": body_med,
+    series = {"feet_ok": feet_ok, "knee_ok": knee_ok, "cut": cut, "zoom": zoom, "body_h": body_h, "body_med": body_med,
               "diff": diff, "cut_thr": cut_thr, "dL": dL, "dR": dR, "sig": sig, "peaks": peaks, "good": good}
     return stats, segments, series
 
@@ -277,10 +314,14 @@ def plot_screening(path, name, title, s, stats, segments, ser, a):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    plt.rcParams["font.family"] = ["Malgun Gothic", "DejaVu Sans"]   # 한국어 영상 제목 (Windows 기본 글꼴)
+    plt.rcParams["axes.unicode_minus"] = False
     t = s["t"]
     fig, ax = plt.subplots(4, 1, figsize=(14, 7.5), sharex=True,
                            gridspec_kw={"height_ratios": [0.8, 1, 1, 2]})
     ax[0].fill_between(t, 0, s["det"].astype(float), step="mid", color="tab:blue", alpha=0.4, label="detected")
+    ax[0].fill_between(t, 0, ser["knee_ok"].astype(float) * 0.8, step="mid", color="tab:olive", alpha=0.35,
+                       label="hip+knee visible")
     ax[0].fill_between(t, 0, ser["feet_ok"].astype(float) * 0.6, step="mid", color="tab:green", alpha=0.6,
                        label="full body (feet visible)")
     ax[0].set_yticks([])
@@ -302,11 +343,12 @@ def plot_screening(path, name, title, s, stats, segments, ser, a):
         for x in ax:
             x.axvspan(sg["t_start"], sg["t_end"], color="gold", alpha=0.25)
         ax[3].text(sg["t_start"], ax[3].get_ylim()[1] * 0.9 if k == 0 else np.nanmax(ser["sig"]) * 0.95,
-                   f"s{k} n={sg['n_peaks']} L={sg['punch_hand_L']:.0%}", fontsize=7)
+                   f"s{k} n={sg['n_peaks']} L={sg['punch_hand_L']:.0%} w={sg['peak_w']}s"
+                   + (" MIX" if sg["mixed"] else "") + (" feet_out" if sg["feet_out"] else ""), fontsize=7)
     ax[3].set_ylabel("|wrist-guard|/sh.w")
     ax[3].set_xlabel("video time (s)")
     ax[3].legend(loc="upper right", fontsize=7, ncol=3)
-    ax[0].set_title(f"{name}  {title[:70]}\n det {stats['det_rate']:.0%}  full body {stats['feet_rate']:.0%}  "
+    ax[0].set_title(f"{name}  {title[:70]}\n det {stats['det_rate']:.0%}  feet {stats['feet_rate']:.0%}  hip+knee {stats['knee_rate']:.0%}  body={a.body}  "
                     f"cuts {stats['n_cuts']}  peaks {stats['n_peaks']}  → proposed segments {len(segments)} (yellow)",
                     fontsize=9)
     fig.tight_layout()
@@ -347,14 +389,54 @@ def contact_sheet(video, seg, out_path, s_cache, n=8, width=320):
     buf.tofile(str(out_path))           # cv2.imwrite 는 한글 경로에 저장하지 못함
 
 
+def review_sheet(video, segs, out_path, per_row=6, width=170):
+    """영상 하나를 그림 한 장으로 확인: 한 줄 = 제안 구간 하나, 왼쪽 첫 칸은 구간 시작, 나머지는 펀치 피크 시각의 프레임.
+    피크 프레임에서는 팔이 뻗어 있어 펀치 종류(잽·크로스·훅·어퍼컷)와 앞손/뒷손, 사람 수를 눈으로 가릴 수 있다.
+    (구간마다 8장짜리 그림은 영상당 구간이 10개를 넘으면 확인할 그림이 너무 많아져서 바꿈)"""
+    cap = cv2.VideoCapture(str(video))
+    rows = []
+    for k, sg in enumerate(segs):
+        pk = sg["peaks_t"]
+        sel = [pk[i] for i in np.linspace(0, len(pk) - 1, min(per_row - 1, len(pk))).astype(int)]
+        tiles = []
+        for j, tt in enumerate([sg["t_start"]] + sel):
+            cap.set(cv2.CAP_PROP_POS_MSEC, tt * 1000)
+            ok, fr = cap.read()
+            if not ok:
+                continue
+            h, w = fr.shape[:2]
+            fr = cv2.resize(fr, (width, int(h * width / w)))
+            lab = (f"s{k} {sg['t_start']}-{sg['t_end']} L={sg['punch_hand_L']:.1f} w={sg['peak_w']}"
+                   if j == 0 else f"{tt:.1f}s")
+            cv2.putText(fr, lab, (3, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 0, 255), 1 if j else 2)
+            tiles.append(fr)
+        if not tiles:
+            continue
+        while len(tiles) < per_row:
+            tiles.append(np.zeros_like(tiles[0]))
+        hh = max(t_.shape[0] for t_ in tiles)
+        tiles = [cv2.copyMakeBorder(t_, 0, hh - t_.shape[0], 0, 0, cv2.BORDER_CONSTANT) for t_ in tiles]
+        row = np.hstack(tiles)
+        if rows and row.shape[1] != rows[0].shape[1]:
+            row = cv2.resize(row, (rows[0].shape[1], row.shape[0]))
+        rows.append(row)
+    cap.release()
+    if not rows:
+        return
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    ok, buf = cv2.imencode(".jpg", np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, 75])
+    buf.tofile(str(out_path))
+
+
 # ---------------------------------------------------------------------------
 SUMMARY_COLS = ["cand_id", "class", "우선순위", "검색 제목", "url", "file", "duration_s", "det_rate", "feet_rate",
-                "n_cuts", "zoom_rate", "n_peaks", "n_segments", "pass", "t_start", "t_end", "seg_n_peaks",
+                "knee_rate", "n_cuts", "zoom_rate", "n_peaks", "n_segments", "n_mixed", "n_feet_out", "pass",
+                "t_start", "t_end", "seg_n_peaks",
                 "punch_hand_L", "view_guess", "stance_guess", "segments"]
 
 
-def write_summary(rows):
-    path = OUT / "summary.csv"
+def write_summary(rows, name="summary.csv"):
+    path = OUT / name
     old = {}
     if path.exists():
         with open(path, encoding="utf-8-sig", newline="") as f:
@@ -376,20 +458,24 @@ def screen_one(name, video, meta, a):
         s = {k: z[k] for k in z.files}
         s["sample_fps"] = float(s["sample_fps"])
     else:
-        s = extract_fast(video, a.sample_fps, a.complexity, a.max_width)
+        s = extract_fast(video, a.sample_fps, a.complexity, a.max_width, a.max_minutes)
         cache.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(cache, **s)
     stats, segs, ser = analyze(s, a)
-    plot_screening(OUT / f"{name}.png", name, meta.get("검색 제목", ""), s, stats, segs, ser, a)
-    if not a.no_frames and video is not None:
-        for k, sg in enumerate(segs):
-            contact_sheet(video, sg, OUT / "frames" / f"{name}_s{k}.jpg", s)
+    plot_screening(OUT / f"{name}{a.out_tag}.png", name, meta.get("검색 제목", ""), s, stats, segs, ser, a)
+    if not a.no_frames and video is not None and segs:
+        review_sheet(video, segs, OUT / "frames" / f"{name}{a.out_tag}_review.jpg")
+        if a.seg_sheets:
+            for k, sg in enumerate(segs):
+                contact_sheet(video, sg, OUT / "frames" / f"{name}_s{k}.jpg", s)
     best = max(segs, key=lambda g: (g["n_peaks"], g["t_end"] - g["t_start"])) if segs else None
     row = {"cand_id": name, "class": meta.get("class", ""), "우선순위": meta.get("우선순위", ""),
            "검색 제목": meta.get("검색 제목", ""), "url": meta.get("url", ""),
            "file": str(video.relative_to(ROOT)) if video and video.is_relative_to(ROOT) else str(video),
            **stats, "n_segments": len(segs), "pass": int(bool(segs)),
-           "segments": "; ".join(f"s{k} {g['t_start']}-{g['t_end']} n={g['n_peaks']} L={g['punch_hand_L']} "
+           "n_mixed": sum(g["mixed"] for g in segs), "n_feet_out": sum(g["feet_out"] for g in segs),
+           "segments": "; ".join(f"s{k} {g['t_start']}-{g['t_end']} n={g['n_peaks']} L={g['punch_hand_L']} w={g['peak_w']} "
+                                 f"{'MIX ' if g['mixed'] else ''}{'feet_out ' if g['feet_out'] else ''}"
                                  f"{g['view_guess']} {g['stance_guess']}" for k, g in enumerate(segs))}
     if best:
         row.update({"t_start": best["t_start"], "t_end": best["t_end"], "seg_n_peaks": best["n_peaks"],
@@ -413,16 +499,27 @@ def main():
     ap.add_argument("--name", default="custom", help="--video 의 이름")
     ap.add_argument("--reanalyze", action="store_true", help="cache 의 키포인트로 기준만 바꿔 다시 분석")
     ap.add_argument("--no-frames", action="store_true", help="확인용 프레임 이미지 생략")
+    ap.add_argument("--seg-sheets", action="store_true", help="구간마다 8장짜리 그림도 만듦 (기본은 영상당 1장)")
     ap.add_argument("--sample-fps", type=float, default=5.0)
     ap.add_argument("--complexity", type=int, default=1)
     ap.add_argument("--max-width", type=int, default=640)
-    ap.add_argument("--feet-vis", type=float, default=0.5, help="발목·발끝 visibility 최소")
+    ap.add_argument("--max-minutes", type=float, default=20.0,
+                    help="영상 앞 몇 분만 선별 (0 = 전체). 긴 방송·강의는 같은 동작 반복이라 앞부분으로 충분하고 처리 시간을 줄인다")
+    ap.add_argument("--feet-vis", type=float, default=0.5, help="발목·발끝 (knee 모드는 골반·무릎) visibility 최소")
+    ap.add_argument("--body", choices=["feet", "knee"], default="feet",
+                    help="전신 기준: feet = 머리~발 (계획서 기준), knee = 머리~골반·무릎 (완화)")
+    ap.add_argument("--mixed-lo", type=float, default=0.2, help="펀치 손 비율 L 이 이 값과 --mixed-hi 사이면 섞인 구간")
+    ap.add_argument("--mixed-hi", type=float, default=0.8)
+    ap.add_argument("--summary", default="summary.csv", help="요약 파일 이름 (기준별 비교용)")
+    ap.add_argument("--out-tag", default="", help="그림·확인 프레임 이름 뒤에 붙일 꼬리표 (기준별 비교용)")
     ap.add_argument("--cut-min", type=float, default=0.08, help="화면 전환으로 볼 화면 차이 최소값")
     ap.add_argument("--cut-ratio", type=float, default=6.0, help="화면 차이가 중앙값의 몇 배면 전환")
     ap.add_argument("--jump", type=float, default=0.15, help="샘플 사이 골반 2D 이동(화면 비율)이 이보다 크면 전환")
     ap.add_argument("--zoom", type=float, default=0.20, help="몸 크기가 10초 중앙값에서 이 비율 넘게 변하면 줌 (스쿼트 깊이 앉기 ≈ 18%% 라 0.2)")
     ap.add_argument("--peak-height", type=float, default=0.45)
     ap.add_argument("--peak-prominence", type=float, default=0.3)
+    ap.add_argument("--max-peak-w", type=float, default=0.8,
+                    help="피크 폭(초)이 이보다 길면 느린 시범으로 보고 구간에서 뺌 (실제 속도 0.2~0.4초, TuTw9Ur4O-o 느린 시범 1.1초)")
     ap.add_argument("--max-idle", type=float, default=6.0, help="피크 사이가 이보다 길면 구간을 나눔(초)")
     ap.add_argument("--min-peaks", type=int, default=5)
     ap.add_argument("--min-dur", type=float, default=5.0)
@@ -431,7 +528,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if a.video:
         row = screen_one(a.name, Path(a.video).resolve(), {"검색 제목": Path(a.video).name}, a)
-        print(f"요약 → {write_summary([row])}")
+        print(f"요약 → {write_summary([row], a.summary)}")
         return
 
     cands = load_candidates()
@@ -467,9 +564,9 @@ def main():
             rows.append(screen_one(c["cand_id"], f, c, a))
         except Exception as e:
             print(f"  !! {c['cand_id']}: {type(e).__name__}: {e}")
-        write_summary(rows)
+        write_summary(rows, a.summary)
     if rows:
-        print(f"\n요약 → {OUT / 'summary.csv'}  (통과 {sum(r['pass'] for r in rows)}/{len(rows)})")
+        print(f"\n요약 → {OUT / a.summary}  (통과 {sum(r['pass'] for r in rows)}/{len(rows)})")
         print(f"그림 → {OUT}/<후보>.png, 확인용 프레임 → {OUT / 'frames'}")
 
 

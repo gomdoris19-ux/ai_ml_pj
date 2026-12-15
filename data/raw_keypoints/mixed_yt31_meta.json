@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 640,
+  "height": 360,
+  "n_frames": 300,
+  "n_frames_reported": 5833,
+  "n_detected": 299,
+  "detection_rate": 0.9966666666666667,
+  "duration_s": 10.01,
+  "t_start": 153.0,
+  "t_end": 163.0,
+  "video_id": "mixed_yt31",
+  "video_path": "videos\\candidates\\i8xrGCZdLJA.mp4",
+  "url": "https://www.youtube.com/watch?v=i8xrGCZdLJA",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt31",
+    "file": "videos/candidates/i8xrGCZdLJA.mp4",
+    "url": "https://www.youtube.com/watch?v=i8xrGCZdLJA",
+    "class": "mixed",
+    "person": "yt_mikegales",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "studio",
+    "date": "",
+    "split": "trainval",
+    "t_start": "153.0",
+    "t_end": "163.0",
+    "note": "훅 강습"
+  }
+}

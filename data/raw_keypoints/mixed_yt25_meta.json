@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 854,
+  "height": 480,
+  "n_frames": 571,
+  "n_frames_reported": 10232,
+  "n_detected": 571,
+  "detection_rate": 1.0,
+  "duration_s": 19.033333333333335,
+  "t_start": 63.6,
+  "t_end": 82.6,
+  "video_id": "mixed_yt25",
+  "video_path": "videos\\candidates\\tbohubDKgMY.mp4",
+  "url": "https://www.youtube.com/watch?v=tbohubDKgMY",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt25",
+    "file": "videos/candidates/tbohubDKgMY.mp4",
+    "url": "https://www.youtube.com/watch?v=tbohubDKgMY",
+    "class": "mixed",
+    "person": "yt_tbohu",
+    "stance": "southpaw",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "63.6",
+    "t_end": "82.6",
+    "note": "앞손 훅 강습 (southpaw: 앞손 훅이 오른손); feet_out"
+  }
+}

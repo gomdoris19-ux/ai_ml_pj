@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 640,
+  "height": 360,
+  "n_frames": 276,
+  "n_frames_reported": 1128,
+  "n_detected": 276,
+  "detection_rate": 1.0,
+  "duration_s": 9.209200000000001,
+  "t_start": 23.0,
+  "t_end": 32.2,
+  "video_id": "mixed_yt01",
+  "video_path": "videos\\candidates\\TuTw9Ur4O-o.mp4",
+  "url": "https://www.youtube.com/watch?v=TuTw9Ur4O-o",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt01",
+    "file": "videos/candidates/TuTw9Ur4O-o.mp4",
+    "url": "https://www.youtube.com/watch?v=TuTw9Ur4O-o",
+    "class": "mixed",
+    "person": "yt_tutw",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "home",
+    "date": "",
+    "split": "trainval",
+    "t_start": "23.0",
+    "t_end": "32.2",
+    "note": "잽-크로스 섀도복싱"
+  }
+}

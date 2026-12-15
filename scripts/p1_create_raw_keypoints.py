@@ -98,8 +98,9 @@ def extract_3d_keypoints(video_path, out_path, t_start=None, t_end=None, complex
     pbar = tqdm(total=n_reported, desc=Path(video_path).name, ascii=True, dynamic_ncols=False)
     idx = -1
     while True:
-        ret, frame = cap.read()
-        if not ret:
+        # grab 으로 프레임을 읽고, 쓸 프레임만 retrieve 로 풀어 낸다.
+        # t_start 이전 프레임은 이미지로 바꾸지 않아 긴 YouTube 영상 뒤쪽 구간을 뽑을 때 빨라진다 (결과는 같음)
+        if not cap.grab():
             break
         idx += 1
         pbar.update(1)
@@ -110,6 +111,9 @@ def extract_3d_keypoints(video_path, out_path, t_start=None, t_end=None, complex
         if t_start is not None and t_s < t_start:
             continue
         if t_end is not None and t_s > t_end:
+            break
+        ret, frame = cap.retrieve()
+        if not ret:
             break
 
         res = pose_model.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))

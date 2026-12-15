@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 854,
+  "height": 480,
+  "n_frames": 279,
+  "n_frames_reported": 16198,
+  "n_detected": 279,
+  "detection_rate": 1.0,
+  "duration_s": 9.3093,
+  "t_start": 142.5,
+  "t_end": 151.8,
+  "video_id": "mixed_yt08",
+  "video_path": "videos\\candidates\\sK-6Ujp3KYY.mp4",
+  "url": "https://www.youtube.com/watch?v=sK-6Ujp3KYY",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt08",
+    "file": "videos/candidates/sK-6Ujp3KYY.mp4",
+    "url": "https://www.youtube.com/watch?v=sK-6Ujp3KYY",
+    "class": "mixed",
+    "person": "yt_tonyjeffries",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "142.5",
+    "t_end": "151.8",
+    "note": "크로스 강습"
+  }
+}

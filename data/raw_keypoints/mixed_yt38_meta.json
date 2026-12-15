@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 854,
+  "height": 480,
+  "n_frames": 1093,
+  "n_frames_reported": 12246,
+  "n_detected": 1093,
+  "detection_rate": 1.0,
+  "duration_s": 36.43333333333333,
+  "t_start": 305.0,
+  "t_end": 341.4,
+  "video_id": "mixed_yt38",
+  "video_path": "videos\\candidates\\Z290ShpHguU.mp4",
+  "url": "https://www.youtube.com/watch?v=Z290ShpHguU",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt38",
+    "file": "videos/candidates/Z290ShpHguU.mp4",
+    "url": "https://www.youtube.com/watch?v=Z290ShpHguU",
+    "class": "mixed",
+    "person": "yt_tbohu",
+    "stance": "southpaw",
+    "view": "45",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "305.0",
+    "t_end": "341.4",
+    "note": "따라하기 콤비네이션 (tbohubDKgMY 와 같은 체육관·사람으로 봄); feet_out"
+  }
+}

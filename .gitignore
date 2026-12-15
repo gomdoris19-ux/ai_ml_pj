@@ -22,7 +22,8 @@ data/raw_videos/
 # p1_2, p2를 다시 실행하면 똑같이 만들어지므로 올리지 않는다 (README 재실행 순서 참고).
 data/processed/
 data/dataset/
-data/annotations/plots/
+# 펀치 검출 그림: 신호 그래프(<id>.png)는 올리고, 유튜브 화면이 그대로 담긴 피크 프레임 그림(<id>_punches.jpg)은 저작권 때문에 올리지 않는다
+data/annotations/plots/*.jpg
 
 # ---- 파이프라인 확인용 가짜 데이터 (보고서에 쓰지 않음) ----
 data_synthetic/

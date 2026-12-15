@@ -1,0 +1,31 @@
+{
+  "fps": 23.976023976023978,
+  "width": 854,
+  "height": 480,
+  "n_frames": 434,
+  "n_frames_reported": 4227,
+  "n_detected": 434,
+  "detection_rate": 1.0,
+  "duration_s": 18.101416666666665,
+  "t_start": 124.1,
+  "t_end": 142.2,
+  "video_id": "mixed_yt45",
+  "video_path": "videos\\candidates\\eBxn21FtqPg.mp4",
+  "url": "https://www.youtube.com/watch?v=eBxn21FtqPg",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt45",
+    "file": "videos/candidates/eBxn21FtqPg.mp4",
+    "url": "https://www.youtube.com/watch?v=eBxn21FtqPg",
+    "class": "mixed",
+    "person": "yt_tonyjeffries",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "124.1",
+    "t_end": "142.2",
+    "note": "어퍼컷 강습"
+  }
+}

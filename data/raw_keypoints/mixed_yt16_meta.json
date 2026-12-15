@@ -1,0 +1,31 @@
+{
+  "fps": 23.976023976023978,
+  "width": 854,
+  "height": 480,
+  "n_frames": 647,
+  "n_frames_reported": 22543,
+  "n_detected": 647,
+  "detection_rate": 1.0,
+  "duration_s": 26.985291666666665,
+  "t_start": 133.7,
+  "t_end": 160.7,
+  "video_id": "mixed_yt16",
+  "video_path": "videos\\candidates\\KidSVNv0WcY.mp4",
+  "url": "https://www.youtube.com/watch?v=KidSVNv0WcY",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt16",
+    "file": "videos/candidates/KidSVNv0WcY.mp4",
+    "url": "https://www.youtube.com/watch?v=KidSVNv0WcY",
+    "class": "mixed",
+    "person": "yt_kidsv",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "home",
+    "date": "",
+    "split": "trainval",
+    "t_start": "133.7",
+    "t_end": "160.7",
+    "note": "1 JAB 2 CROSS (화면 글자); feet_out"
+  }
+}

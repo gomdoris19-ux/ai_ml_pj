@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 640,
+  "height": 360,
+  "n_frames": 168,
+  "n_frames_reported": 7456,
+  "n_detected": 168,
+  "detection_rate": 1.0,
+  "duration_s": 5.6056,
+  "t_start": 190.0,
+  "t_end": 195.6,
+  "video_id": "mixed_yt35",
+  "video_path": "videos\\candidates\\VpTvbZRG8sQ.mp4",
+  "url": "https://www.youtube.com/watch?v=VpTvbZRG8sQ",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt35",
+    "file": "videos/candidates/VpTvbZRG8sQ.mp4",
+    "url": "https://www.youtube.com/watch?v=VpTvbZRG8sQ",
+    "class": "mixed",
+    "person": "yt_binijun",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "outdoor",
+    "date": "",
+    "split": "trainval",
+    "t_start": "190.0",
+    "t_end": "195.6",
+    "note": "펀치 연구 강습 (훅)"
+  }
+}

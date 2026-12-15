@@ -1,0 +1,31 @@
+{
+  "fps": 23.976023976023978,
+  "width": 854,
+  "height": 480,
+  "n_frames": 142,
+  "n_frames_reported": 11182,
+  "n_detected": 142,
+  "detection_rate": 1.0,
+  "duration_s": 5.922583333333333,
+  "t_start": 98.5,
+  "t_end": 104.4,
+  "video_id": "jab_yt08",
+  "video_path": "videos\\candidates\\ou8SvZnk1Uo.mp4",
+  "url": "https://www.youtube.com/watch?v=ou8SvZnk1Uo",
+  "stream": null,
+  "source_row": {
+    "video_id": "jab_yt08",
+    "file": "videos/candidates/ou8SvZnk1Uo.mp4",
+    "url": "https://www.youtube.com/watch?v=ou8SvZnk1Uo",
+    "class": "jab",
+    "person": "yt_ou8s",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "98.5",
+    "t_end": "104.4",
+    "note": "섀도복싱 잽 반복"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "fps": 23.976023976023978,
+  "width": 854,
+  "height": 480,
+  "n_frames": 701,
+  "n_frames_reported": 22543,
+  "n_detected": 701,
+  "detection_rate": 1.0,
+  "duration_s": 29.237541666666665,
+  "t_start": 694.9,
+  "t_end": 724.1,
+  "video_id": "mixed_yt19",
+  "video_path": "videos\\candidates\\KidSVNv0WcY.mp4",
+  "url": "https://www.youtube.com/watch?v=KidSVNv0WcY",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt19",
+    "file": "videos/candidates/KidSVNv0WcY.mp4",
+    "url": "https://www.youtube.com/watch?v=KidSVNv0WcY",
+    "class": "mixed",
+    "person": "yt_kidsv",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "home",
+    "date": "",
+    "split": "trainval",
+    "t_start": "694.9",
+    "t_end": "724.1",
+    "note": "1 JAB 4 REAR HOOK (화면 글자); feet_out"
+  }
+}

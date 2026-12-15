@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 636,
+  "height": 360,
+  "n_frames": 908,
+  "n_frames_reported": 8962,
+  "n_detected": 908,
+  "detection_rate": 1.0,
+  "duration_s": 30.296933333333335,
+  "t_start": 27.0,
+  "t_end": 57.3,
+  "video_id": "mixed_yt02",
+  "video_path": "videos\\candidates\\aCAcFAVzF-c.mp4",
+  "url": "https://www.youtube.com/watch?v=aCAcFAVzF-c",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt02",
+    "file": "videos/candidates/aCAcFAVzF-c.mp4",
+    "url": "https://www.youtube.com/watch?v=aCAcFAVzF-c",
+    "class": "mixed",
+    "person": "yt_expertboxing",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "home",
+    "date": "",
+    "split": "trainval",
+    "t_start": "27.0",
+    "t_end": "57.3",
+    "note": "원투 시범"
+  }
+}

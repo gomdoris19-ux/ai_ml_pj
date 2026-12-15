@@ -1,0 +1,31 @@
+{
+  "fps": 23.976023976023978,
+  "width": 854,
+  "height": 480,
+  "n_frames": 1527,
+  "n_frames_reported": 22543,
+  "n_detected": 1527,
+  "detection_rate": 1.0,
+  "duration_s": 63.688624999999995,
+  "t_start": 402.3,
+  "t_end": 466.0,
+  "video_id": "uppercut_yt01",
+  "video_path": "videos\\candidates\\KidSVNv0WcY.mp4",
+  "url": "https://www.youtube.com/watch?v=KidSVNv0WcY",
+  "stream": null,
+  "source_row": {
+    "video_id": "uppercut_yt01",
+    "file": "videos/candidates/KidSVNv0WcY.mp4",
+    "url": "https://www.youtube.com/watch?v=KidSVNv0WcY",
+    "class": "uppercut",
+    "person": "yt_kidsv",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "home",
+    "date": "",
+    "split": "trainval",
+    "t_start": "402.3",
+    "t_end": "466.0",
+    "note": "따라하기 STL 6 STR 6 (스텝+뒷손 어퍼컷, 화면 글자)"
+  }
+}

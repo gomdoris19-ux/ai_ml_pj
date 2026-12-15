@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 854,
+  "height": 480,
+  "n_frames": 527,
+  "n_frames_reported": 28741,
+  "n_detected": 527,
+  "detection_rate": 1.0,
+  "duration_s": 17.584233333333334,
+  "t_start": 62.7,
+  "t_end": 80.3,
+  "video_id": "mixed_yt11",
+  "video_path": "videos\\candidates\\af4NKPjHsqs.mp4",
+  "url": "https://www.youtube.com/watch?v=af4NKPjHsqs",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt11",
+    "file": "videos/candidates/af4NKPjHsqs.mp4",
+    "url": "https://www.youtube.com/watch?v=af4NKPjHsqs",
+    "class": "mixed",
+    "person": "yt_af4n",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "62.7",
+    "t_end": "80.3",
+    "note": "섀도복싱 (뒷손 위주)"
+  }
+}

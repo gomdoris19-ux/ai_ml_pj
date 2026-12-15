@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 640,
+  "height": 360,
+  "n_frames": 469,
+  "n_frames_reported": 21738,
+  "n_detected": 469,
+  "detection_rate": 1.0,
+  "duration_s": 15.633333333333333,
+  "t_start": 299.4,
+  "t_end": 315.0,
+  "video_id": "jab_yt03",
+  "video_path": "videos\\candidates\\_6THyRKA3P0.mp4",
+  "url": "https://www.youtube.com/watch?v=_6THyRKA3P0",
+  "stream": null,
+  "source_row": {
+    "video_id": "jab_yt03",
+    "file": "videos/candidates/_6THyRKA3P0.mp4",
+    "url": "https://www.youtube.com/watch?v=_6THyRKA3P0",
+    "class": "jab",
+    "person": "yt_kimsinyong",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "299.4",
+    "t_end": "315.0",
+    "note": "잽 강습 반복"
+  }
+}

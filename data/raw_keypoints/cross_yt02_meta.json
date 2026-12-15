@@ -1,0 +1,31 @@
+{
+  "fps": 25.0,
+  "width": 854,
+  "height": 480,
+  "n_frames": 206,
+  "n_frames_reported": 7965,
+  "n_detected": 206,
+  "detection_rate": 1.0,
+  "duration_s": 8.24,
+  "t_start": 175.2,
+  "t_end": 183.4,
+  "video_id": "cross_yt02",
+  "video_path": "videos\\candidates\\bEGmKSr20hU.mp4",
+  "url": "https://www.youtube.com/watch?v=bEGmKSr20hU",
+  "stream": null,
+  "source_row": {
+    "video_id": "cross_yt02",
+    "file": "videos/candidates/bEGmKSr20hU.mp4",
+    "url": "https://www.youtube.com/watch?v=bEGmKSr20hU",
+    "class": "cross",
+    "person": "yt_begm",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "175.2",
+    "t_end": "183.4",
+    "note": "크로스 강습 반복, 배경 거울; feet_out"
+  }
+}

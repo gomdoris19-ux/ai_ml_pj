@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 640,
+  "height": 360,
+  "n_frames": 276,
+  "n_frames_reported": 7456,
+  "n_detected": 276,
+  "detection_rate": 1.0,
+  "duration_s": 9.209200000000001,
+  "t_start": 213.0,
+  "t_end": 222.2,
+  "video_id": "mixed_yt37",
+  "video_path": "videos\\candidates\\VpTvbZRG8sQ.mp4",
+  "url": "https://www.youtube.com/watch?v=VpTvbZRG8sQ",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt37",
+    "file": "videos/candidates/VpTvbZRG8sQ.mp4",
+    "url": "https://www.youtube.com/watch?v=VpTvbZRG8sQ",
+    "class": "mixed",
+    "person": "yt_binijun",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "outdoor",
+    "date": "",
+    "split": "trainval",
+    "t_start": "213.0",
+    "t_end": "222.2",
+    "note": "펀치 연구 강습 (앞손)"
+  }
+}

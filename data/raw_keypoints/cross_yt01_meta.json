@@ -1,0 +1,31 @@
+{
+  "fps": 29.97,
+  "width": 854,
+  "height": 480,
+  "n_frames": 569,
+  "n_frames_reported": 22423,
+  "n_detected": 569,
+  "detection_rate": 1.0,
+  "duration_s": 18.985652318985654,
+  "t_start": 424.8,
+  "t_end": 443.8,
+  "video_id": "cross_yt01",
+  "video_path": "videos\\candidates\\bz3Bv1y-mYo.mp4",
+  "url": "https://www.youtube.com/watch?v=bz3Bv1y-mYo",
+  "stream": null,
+  "source_row": {
+    "video_id": "cross_yt01",
+    "file": "videos/candidates/bz3Bv1y-mYo.mp4",
+    "url": "https://www.youtube.com/watch?v=bz3Bv1y-mYo",
+    "class": "cross",
+    "person": "yt_bz3b",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "424.8",
+    "t_end": "443.8",
+    "note": "따라하기 R12 CROSS 라운드(화면 글자); feet_out"
+  }
+}

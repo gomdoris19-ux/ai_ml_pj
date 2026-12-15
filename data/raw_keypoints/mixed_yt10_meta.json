@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 854,
+  "height": 480,
+  "n_frames": 752,
+  "n_frames_reported": 28741,
+  "n_detected": 743,
+  "detection_rate": 0.988031914893617,
+  "duration_s": 25.091733333333334,
+  "t_start": 26.2,
+  "t_end": 51.3,
+  "video_id": "mixed_yt10",
+  "video_path": "videos\\candidates\\af4NKPjHsqs.mp4",
+  "url": "https://www.youtube.com/watch?v=af4NKPjHsqs",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt10",
+    "file": "videos/candidates/af4NKPjHsqs.mp4",
+    "url": "https://www.youtube.com/watch?v=af4NKPjHsqs",
+    "class": "mixed",
+    "person": "yt_af4n",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "26.2",
+    "t_end": "51.3",
+    "note": "섀도복싱 콤비네이션"
+  }
+}

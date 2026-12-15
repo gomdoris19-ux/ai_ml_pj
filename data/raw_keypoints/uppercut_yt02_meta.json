@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 640,
+  "height": 360,
+  "n_frames": 629,
+  "n_frames_reported": 5537,
+  "n_detected": 629,
+  "detection_rate": 1.0,
+  "duration_s": 20.987633333333335,
+  "t_start": 120.3,
+  "t_end": 141.3,
+  "video_id": "uppercut_yt02",
+  "video_path": "videos\\candidates\\gFG3UbMMmWI.mp4",
+  "url": "https://www.youtube.com/watch?v=gFG3UbMMmWI",
+  "stream": null,
+  "source_row": {
+    "video_id": "uppercut_yt02",
+    "file": "videos/candidates/gFG3UbMMmWI.mp4",
+    "url": "https://www.youtube.com/watch?v=gFG3UbMMmWI",
+    "class": "uppercut",
+    "person": "yt_mikegales",
+    "stance": "orthodox",
+    "view": "side",
+    "place": "studio",
+    "date": "",
+    "split": "trainval",
+    "t_start": "120.3",
+    "t_end": "141.3",
+    "note": "어퍼컷 강습, 설명 글자 겹침"
+  }
+}

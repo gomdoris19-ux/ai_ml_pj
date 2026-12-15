@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 854,
+  "height": 480,
+  "n_frames": 282,
+  "n_frames_reported": 49187,
+  "n_detected": 282,
+  "detection_rate": 1.0,
+  "duration_s": 9.4094,
+  "t_start": 574.6,
+  "t_end": 584.0,
+  "video_id": "jab_yt06",
+  "video_path": "videos\\candidates\\ArQ50PXMCj4.mp4",
+  "url": "https://www.youtube.com/watch?v=ArQ50PXMCj4",
+  "stream": null,
+  "source_row": {
+    "video_id": "jab_yt06",
+    "file": "videos/candidates/ArQ50PXMCj4.mp4",
+    "url": "https://www.youtube.com/watch?v=ArQ50PXMCj4",
+    "class": "jab",
+    "person": "yt_arq50",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "574.6",
+    "t_end": "584.0",
+    "note": "잽 강의 시범 (585초 클로즈업 전까지); feet_out"
+  }
+}

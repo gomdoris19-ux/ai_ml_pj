@@ -55,10 +55,18 @@ META_COLS = ["video_id", "person", "class", "stance", "view", "place", "split", 
 # ---------------------------------------------------------------------------
 # 사람 단위 분할
 # ---------------------------------------------------------------------------
+MIXED = "mixed"   # 여러 펀치가 섞인 구간 (따라하기·강습 영상). 펀치마다 사람이 확인한 라벨 <id>.csv 를 쓴다
+
+
+def _row_classes(r):
+    """행이 가진 클래스 목록. mixed 행은 그 안의 펀치 라벨들 (분할 때 클래스 균형을 맞추는 데 씀)."""
+    return r.get("_classes") or [r["class"]]
+
+
 def _person_table(rows):
     table = {}
     for r in rows:
-        table.setdefault(r["person"], []).append(r["class"])
+        table.setdefault(r["person"], []).extend(_row_classes(r))
     return table
 
 
@@ -69,8 +77,8 @@ def split_persons(rows, val_ratio, rng, trials=3000):
     """
     table = _person_table(rows)
     persons = sorted(table)
-    classes = sorted({r["class"] for r in rows})
-    n_total = len(rows)
+    classes = sorted({c for r in rows for c in _row_classes(r)})
+    n_total = sum(len(v) for v in table.values())
     best, best_score = None, None
     for _ in range(trials):
         k = rng.integers(1, len(persons))
@@ -90,7 +98,7 @@ def make_folds(rows, k, rng, trials=3000):
     table = _person_table(rows)
     persons = sorted(table)
     k = min(k, len(persons))
-    classes = sorted({r["class"] for r in rows})
+    classes = sorted({c for r in rows for c in _row_classes(r)})
     best, best_score = None, None
     for _ in range(trials):
         assign = {p: int(rng.integers(k)) for p in persons}
@@ -126,9 +134,19 @@ def video_windows(paths, row, args, label_names):
             raise FileNotFoundError(f"{row['video_id']}: 펀치 구간 라벨이 없음 (p1_2 를 먼저 실행)")
         in_punch, peak_label = frame_event_info(times, events)
 
+    if args.labels == "video" and row["class"] == MIXED:
+        # E0(원본 방식)은 모든 창에 영상 라벨을 준다. 섞인 구간은 영상 라벨이 없으므로
+        # 창 가운데에서 가장 가까운 펀치의 라벨을 준다 (guard 없이 모든 창 사용 = 원본 방식에 가장 가까움)
+        events, _ = load_annotations(paths["annotations"], row["video_id"], None)
+        ev_pk = np.array([e["peak"] for e in events if e["label"] in PUNCH_CLASSES])
+        ev_lab = [e["label"] for e in events if e["label"] in PUNCH_CLASSES]
+
     X, y, meta, n_drop = [], [], [], 0
     for s in starts:
-        if args.labels == "video":
+        if args.labels == "video" and row["class"] == MIXED:
+            tc = times[s + args.seq_len // 2]
+            lab = ev_lab[int(np.argmin(np.abs(ev_pk - tc)))] if len(ev_pk) else None
+        elif args.labels == "video":
             lab = row["class"]
         else:
             lab = window_label(in_punch, peak_label, s, args.seq_len, args.center_frac)
@@ -165,7 +183,14 @@ def build_dataset(args):
     rng = np.random.default_rng(args.seed)
     label_names = LABELS_VIDEO_MODE if args.labels == "video" else LABELS_PUNCH_MODE
 
-    sources = [r for r in load_sources(paths["sources"]) if r["class"] in PUNCH_CLASSES]
+    sources = [r for r in load_sources(paths["sources"]) if r["class"] in PUNCH_CLASSES + [MIXED]]
+    for r in sources:
+        if r["class"] == MIXED:
+            events, src = load_annotations(paths["annotations"], r["video_id"], None)
+            if src != "manual":
+                raise SystemExit(f"{r['video_id']}: mixed 행은 사람이 확인한 펀치별 라벨 annotations/{r['video_id']}.csv 가 필요 "
+                                 "(tools/make_punch_labels.py)")
+            r["_classes"] = sorted({e["label"] for e in events if e["label"] in PUNCH_CLASSES})
     trainval = [r for r in sources if r["split"] == "trainval"]
     test = [r for r in sources if r["split"] == "test"]
 

@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 640,
+  "height": 360,
+  "n_frames": 571,
+  "n_frames_reported": 161702,
+  "n_detected": 571,
+  "detection_rate": 1.0,
+  "duration_s": 19.033333333333335,
+  "t_start": 745.0,
+  "t_end": 764.0,
+  "video_id": "mixed_yt40",
+  "video_path": "videos\\candidates\\JnkELtSZBRg.mp4",
+  "url": "https://www.youtube.com/watch?v=JnkELtSZBRg",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt40",
+    "file": "videos/candidates/JnkELtSZBRg.mp4",
+    "url": "https://www.youtube.com/watch?v=JnkELtSZBRg",
+    "class": "mixed",
+    "person": "yt_jnkel",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "home",
+    "date": "",
+    "split": "trainval",
+    "t_start": "745.0",
+    "t_end": "764.0",
+    "note": "앞손 어퍼컷 방송"
+  }
+}

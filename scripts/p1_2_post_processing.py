@@ -301,9 +301,18 @@ def process_video(row, paths, out_dir, args):
         events, sig, dL, dR = detect_punches(dxyz, dt_, dseg, args.fps, label, args.peak_height,
                                              args.peak_prominence, args.peak_distance, args.edge_rel,
                                              args.max_punch)
+        # 손 규칙: 잽 = 앞손, 크로스 = 뒷손 (클래스 정의). 잽 영상의 뒷손 펀치·크로스 영상의 앞손 펀치는
+        # 그 클래스가 아니므로 라벨을 other 로 둔다 → p2 에서 그 펀치가 걸친 창은 버려진다 (guard 로 잘못 들어가지도 않음).
+        # YouTube 강습 구간은 잽 사이에 원투가 끼는 경우가 있어서 넣었다. hand 는 southpaw 반전 뒤라 L = 앞손.
+        wrong = {"jab": "R", "cross": "L"}.get(label)
+        n_other = 0
+        for e in events:
+            if wrong and e["hand"] == wrong:
+                e["label"] = "other"
+                n_other += 1
         write_events(paths["annotations"] / f"{vid}_auto.csv", events)
         manual, src = load_annotations(paths["annotations"], vid)
-        info.update({"n_punches_auto": len(events),
+        info.update({"n_punches_auto": len(events), "n_other_hand": n_other,
                      "n_punches_manual": len(manual) if src == "manual" else "",
                      "annotation_used": "manual" if src == "manual" else "auto"})
         if args.plot:
@@ -330,7 +339,9 @@ def main():
     ap.add_argument("--max-gap", type=float, default=0.3, help="보간할 최대 미검출 길이(초). 펀치 한 번 ≈ 0.3초")
     ap.add_argument("--min-seg", type=float, default=1.0, help="남길 최소 구간 길이(초). 창 길이(30프레임=1초)")
     ap.add_argument("--fps", type=float, default=30.0, help="리샘플 목표 fps")
-    ap.add_argument("--peak-height", type=float, default=0.45, help="피크 최소 높이 (어깨 폭 배수)")
+    # 0.45 는 가짜 데이터에서 정한 임시값. 실제 YouTube 영상에서 0.47~0.51 피크는 스텝(STL/STR)이었고
+    # (uppercut_yt01 5개), 카메라 쪽으로 뻗은 정면 스트레이트는 0.55~0.64 (cross_yt01, mixed_yt21) → 0.55
+    ap.add_argument("--peak-height", type=float, default=0.55, help="피크 최소 높이 (어깨 폭 배수)")
     ap.add_argument("--peak-prominence", type=float, default=0.3, help="피크 최소 돌출도")
     ap.add_argument("--peak-distance", type=float, default=0.35, help="피크 사이 최소 간격(초)")
     ap.add_argument("--edge-rel", type=float, default=0.4, help="시작·끝 = 피크 높이의 이 비율까지 내려간 지점")

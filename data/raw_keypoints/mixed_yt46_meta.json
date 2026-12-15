@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 640,
+  "height": 360,
+  "n_frames": 857,
+  "n_frames_reported": 5537,
+  "n_detected": 853,
+  "detection_rate": 0.9953325554259043,
+  "duration_s": 28.595233333333333,
+  "t_start": 80.7,
+  "t_end": 109.3,
+  "video_id": "mixed_yt46",
+  "video_path": "videos\\candidates\\gFG3UbMMmWI.mp4",
+  "url": "https://www.youtube.com/watch?v=gFG3UbMMmWI",
+  "stream": null,
+  "source_row": {
+    "video_id": "mixed_yt46",
+    "file": "videos/candidates/gFG3UbMMmWI.mp4",
+    "url": "https://www.youtube.com/watch?v=gFG3UbMMmWI",
+    "class": "mixed",
+    "person": "yt_mikegales",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "studio",
+    "date": "",
+    "split": "trainval",
+    "t_start": "80.7",
+    "t_end": "109.3",
+    "note": "어퍼컷 강습 (양손)"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "fps": 29.97002997002997,
+  "width": 854,
+  "height": 480,
+  "n_frames": 192,
+  "n_frames_reported": 49187,
+  "n_detected": 192,
+  "detection_rate": 1.0,
+  "duration_s": 6.4064000000000005,
+  "t_start": 535.7,
+  "t_end": 542.1,
+  "video_id": "jab_yt05",
+  "video_path": "videos\\candidates\\ArQ50PXMCj4.mp4",
+  "url": "https://www.youtube.com/watch?v=ArQ50PXMCj4",
+  "stream": null,
+  "source_row": {
+    "video_id": "jab_yt05",
+    "file": "videos/candidates/ArQ50PXMCj4.mp4",
+    "url": "https://www.youtube.com/watch?v=ArQ50PXMCj4",
+    "class": "jab",
+    "person": "yt_arq50",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "gym",
+    "date": "",
+    "split": "trainval",
+    "t_start": "535.7",
+    "t_end": "542.1",
+    "note": "잽 강의 시범"
+  }
+}

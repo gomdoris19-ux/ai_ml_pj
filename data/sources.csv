@@ -26,3 +26,65 @@
 #uppercut_me_s2_southpaw,videos/R4_s2_southpaw.mp4,,uppercut,me,southpaw,front,home,,test,,,세션2 앞손8 뒷손8
 # R5 데모 콤비네이션 (정답: data/annotations/combo_demo.csv)
 #combo_demo,videos/R5_demo.mp4,,combo,me,orthodox,front,home,,demo,,,순서표대로
+# ---- YouTube 학습·검증 (trainval). 선별: tools/screen_candidates.py --body knee, 채택: 프레임 확인 (docs/영상수집_가이드.md 5절) ----
+# feet_out = 구간에서 발이 화면 밖인 프레임이 10% 넘음 (완화 기준 골반·무릎으로 채택). mixed = 펀치별 라벨 annotations/<id>.csv
+jab_yt01,videos/candidates/bz3Bv1y-mYo.mp4,https://www.youtube.com/watch?v=bz3Bv1y-mYo,jab,yt_bz3b,orthodox,front,gym,,trainval,389.8,417.8,따라하기 R11 JAB 라운드(화면 글자); feet_out
+jab_yt02,videos/candidates/_6THyRKA3P0.mp4,https://www.youtube.com/watch?v=_6THyRKA3P0,jab,yt_kimsinyong,orthodox,front,gym,,trainval,216.8,244.2,"잽 강습 반복, 화면 위 강의 자막"
+jab_yt03,videos/candidates/_6THyRKA3P0.mp4,https://www.youtube.com/watch?v=_6THyRKA3P0,jab,yt_kimsinyong,orthodox,front,gym,,trainval,299.4,315.0,잽 강습 반복
+jab_yt04,videos/candidates/_6THyRKA3P0.mp4,https://www.youtube.com/watch?v=_6THyRKA3P0,jab,yt_kimsinyong,orthodox,front,gym,,trainval,330.2,338.2,잽 강습 반복
+jab_yt05,videos/candidates/ArQ50PXMCj4.mp4,https://www.youtube.com/watch?v=ArQ50PXMCj4,jab,yt_arq50,orthodox,front,gym,,trainval,535.7,542.1,잽 강의 시범
+jab_yt06,videos/candidates/ArQ50PXMCj4.mp4,https://www.youtube.com/watch?v=ArQ50PXMCj4,jab,yt_arq50,orthodox,front,gym,,trainval,574.6,584.0,잽 강의 시범 (585초 클로즈업 전까지); feet_out
+jab_yt07,videos/candidates/ArQ50PXMCj4.mp4,https://www.youtube.com/watch?v=ArQ50PXMCj4,jab,yt_arq50,orthodox,front,gym,,trainval,734.7,749.5,잽 강의 시범
+jab_yt08,videos/candidates/ou8SvZnk1Uo.mp4,https://www.youtube.com/watch?v=ou8SvZnk1Uo,jab,yt_ou8s,orthodox,front,gym,,trainval,98.5,104.4,섀도복싱 잽 반복
+cross_yt01,videos/candidates/bz3Bv1y-mYo.mp4,https://www.youtube.com/watch?v=bz3Bv1y-mYo,cross,yt_bz3b,orthodox,front,gym,,trainval,424.8,443.8,따라하기 R12 CROSS 라운드(화면 글자); feet_out
+cross_yt02,videos/candidates/bEGmKSr20hU.mp4,https://www.youtube.com/watch?v=bEGmKSr20hU,cross,yt_begm,orthodox,front,gym,,trainval,175.2,183.4,"크로스 강습 반복, 배경 거울; feet_out"
+uppercut_yt01,videos/candidates/KidSVNv0WcY.mp4,https://www.youtube.com/watch?v=KidSVNv0WcY,uppercut,yt_kidsv,orthodox,front,home,,trainval,402.3,466.0,"따라하기 STL 6 STR 6 (스텝+뒷손 어퍼컷, 화면 글자)"
+uppercut_yt02,videos/candidates/gFG3UbMMmWI.mp4,https://www.youtube.com/watch?v=gFG3UbMMmWI,uppercut,yt_mikegales,orthodox,side,studio,,trainval,120.3,141.3,"어퍼컷 강습, 설명 글자 겹침"
+uppercut_yt03,videos/candidates/gFG3UbMMmWI.mp4,https://www.youtube.com/watch?v=gFG3UbMMmWI,uppercut,yt_mikegales,orthodox,side,studio,,trainval,21.4,35.6,"어퍼컷 강습, 설명 글자 겹침"
+uppercut_yt04,videos/candidates/gFG3UbMMmWI.mp4,https://www.youtube.com/watch?v=gFG3UbMMmWI,uppercut,yt_mikegales,orthodox,side,studio,,trainval,111.5,118.5,어퍼컷 강습 (앞손)
+mixed_yt01,videos/candidates/TuTw9Ur4O-o.mp4,https://www.youtube.com/watch?v=TuTw9Ur4O-o,mixed,yt_tutw,orthodox,45,home,,trainval,23.0,32.2,잽-크로스 섀도복싱
+mixed_yt02,videos/candidates/aCAcFAVzF-c.mp4,https://www.youtube.com/watch?v=aCAcFAVzF-c,mixed,yt_expertboxing,orthodox,45,home,,trainval,27.0,57.3,원투 시범
+mixed_yt03,videos/candidates/aCAcFAVzF-c.mp4,https://www.youtube.com/watch?v=aCAcFAVzF-c,mixed,yt_expertboxing,orthodox,45,home,,trainval,104.1,133.7,원투 시범; feet_out
+mixed_yt04,videos/candidates/aCAcFAVzF-c.mp4,https://www.youtube.com/watch?v=aCAcFAVzF-c,mixed,yt_expertboxing,orthodox,front,home,,trainval,207.6,224.4,크로스 위주; feet_out
+mixed_yt05,videos/candidates/_6THyRKA3P0.mp4,https://www.youtube.com/watch?v=_6THyRKA3P0,mixed,yt_kimsinyong,orthodox,front,gym,,trainval,252.4,282.2,스텝 잽 (뒷손 섞임)
+#mixed_yt06,videos/candidates/_6THyRKA3P0.mp4,https://www.youtube.com/watch?v=_6THyRKA3P0,mixed,yt_kimsinyong,orthodox,front,gym,,trainval,355.4,365.4,뒷손 위주; 제외: 두 번째 사람(미트) 화면에 있음
+#mixed_yt07,videos/candidates/sK-6Ujp3KYY.mp4,https://www.youtube.com/watch?v=sK-6Ujp3KYY,mixed,yt_tonyjeffries,orthodox,front,gym,,trainval,72.3,77.5,크로스 강습; feet_out; 제외: COMMON MISTAKES(잘못된 동작) 시범
+mixed_yt08,videos/candidates/sK-6Ujp3KYY.mp4,https://www.youtube.com/watch?v=sK-6Ujp3KYY,mixed,yt_tonyjeffries,orthodox,front,gym,,trainval,142.5,151.8,크로스 강습
+mixed_yt09,videos/candidates/aMSiaZRcMA8.mp4,https://www.youtube.com/watch?v=aMSiaZRcMA8,mixed,yt_garagedojo,orthodox,45,home,,trainval,289.9,298.5,잽-크로스 섀도복싱
+#mixed_yt10,videos/candidates/af4NKPjHsqs.mp4,https://www.youtube.com/watch?v=af4NKPjHsqs,mixed,yt_af4n,orthodox,front,gym,,trainval,26.2,51.3,섀도복싱 콤비네이션; 제외: 준비운동(팔 돌리기·뛰기)
+#mixed_yt11,videos/candidates/af4NKPjHsqs.mp4,https://www.youtube.com/watch?v=af4NKPjHsqs,mixed,yt_af4n,orthodox,45,gym,,trainval,62.7,80.3,섀도복싱 (뒷손 위주); 제외: 피크 프레임이 모두 가드 자세
+mixed_yt12,videos/candidates/af4NKPjHsqs.mp4,https://www.youtube.com/watch?v=af4NKPjHsqs,mixed,yt_af4n,orthodox,45,gym,,trainval,497.1,555.0,섀도복싱 콤비네이션 (링 코너)
+mixed_yt13,videos/candidates/af4NKPjHsqs.mp4,https://www.youtube.com/watch?v=af4NKPjHsqs,mixed,yt_af4n,orthodox,45,gym,,trainval,715.3,759.0,섀도복싱 콤비네이션 (링 코너)
+mixed_yt14,videos/candidates/ou8SvZnk1Uo.mp4,https://www.youtube.com/watch?v=ou8SvZnk1Uo,mixed,yt_ou8s,orthodox,45,gym,,trainval,27.2,39.0,6가지 펀치 소개
+mixed_yt15,videos/candidates/ou8SvZnk1Uo.mp4,https://www.youtube.com/watch?v=ou8SvZnk1Uo,mixed,yt_ou8s,orthodox,front,gym,,trainval,374.0,387.5,섀도복싱 콤비네이션
+mixed_yt16,videos/candidates/KidSVNv0WcY.mp4,https://www.youtube.com/watch?v=KidSVNv0WcY,mixed,yt_kidsv,orthodox,front,home,,trainval,133.7,160.7,1 JAB 2 CROSS (화면 글자); feet_out
+mixed_yt17,videos/candidates/KidSVNv0WcY.mp4,https://www.youtube.com/watch?v=KidSVNv0WcY,mixed,yt_kidsv,orthodox,front,home,,trainval,253.4,297.3,3 LEAD HOOK 5 LEAD UPPERCUT (화면 글자); feet_out
+mixed_yt18,videos/candidates/KidSVNv0WcY.mp4,https://www.youtube.com/watch?v=KidSVNv0WcY,mixed,yt_kidsv,orthodox,45,home,,trainval,367.3,384.5,6 REAR UPPERCUT (화면 글자); feet_out
+mixed_yt19,videos/candidates/KidSVNv0WcY.mp4,https://www.youtube.com/watch?v=KidSVNv0WcY,mixed,yt_kidsv,orthodox,front,home,,trainval,694.9,724.1,1 JAB 4 REAR HOOK (화면 글자); feet_out
+mixed_yt20,videos/candidates/KidSVNv0WcY.mp4,https://www.youtube.com/watch?v=KidSVNv0WcY,mixed,yt_kidsv,orthodox,45,home,,trainval,776.0,818.9,6-5-1-2-3 (화면 글자); feet_out
+mixed_yt21,videos/candidates/bz3Bv1y-mYo.mp4,https://www.youtube.com/watch?v=bz3Bv1y-mYo,mixed,yt_bz3b,orthodox,front,gym,,trainval,213.4,221.8,R5 1-2-3-2 (화면 글자); feet_out
+mixed_yt22,videos/candidates/bz3Bv1y-mYo.mp4,https://www.youtube.com/watch?v=bz3Bv1y-mYo,mixed,yt_bz3b,orthodox,front,gym,,trainval,223.0,240.2,R5 1-2-3-2 → R6 (화면 글자); feet_out
+mixed_yt23,videos/candidates/bz3Bv1y-mYo.mp4,https://www.youtube.com/watch?v=bz3Bv1y-mYo,mixed,yt_bz3b,orthodox,front,gym,,trainval,254.1,267.1,R6 1-2-5-2-3-2 (화면 글자); feet_out
+mixed_yt24,videos/candidates/bz3Bv1y-mYo.mp4,https://www.youtube.com/watch?v=bz3Bv1y-mYo,mixed,yt_bz3b,orthodox,front,gym,,trainval,276.7,286.1,R7 1-2-5-5-3-2 (화면 글자); feet_out
+mixed_yt25,videos/candidates/tbohubDKgMY.mp4,https://www.youtube.com/watch?v=tbohubDKgMY,mixed,yt_tbohu,orthodox,front,gym,,trainval,63.6,82.6,앞손 훅 강습; feet_out
+mixed_yt26,videos/candidates/tbohubDKgMY.mp4,https://www.youtube.com/watch?v=tbohubDKgMY,mixed,yt_tbohu,orthodox,front,gym,,trainval,86.8,104.2,앞손 훅 강습; feet_out
+mixed_yt27,videos/candidates/tbohubDKgMY.mp4,https://www.youtube.com/watch?v=tbohubDKgMY,mixed,yt_tbohu,orthodox,front,gym,,trainval,204.4,226.8,앞손 훅 강습; feet_out
+mixed_yt28,videos/candidates/i8xrGCZdLJA.mp4,https://www.youtube.com/watch?v=i8xrGCZdLJA,mixed,yt_mikegales,orthodox,front,studio,,trainval,16.0,26.2,"훅 강습, 설명 글자 겹침"
+mixed_yt29,videos/candidates/i8xrGCZdLJA.mp4,https://www.youtube.com/watch?v=i8xrGCZdLJA,mixed,yt_mikegales,orthodox,45,studio,,trainval,100.3,117.3,훅 강습
+mixed_yt30,videos/candidates/i8xrGCZdLJA.mp4,https://www.youtube.com/watch?v=i8xrGCZdLJA,mixed,yt_mikegales,orthodox,45,studio,,trainval,117.7,128.9,훅 강습; feet_out
+mixed_yt31,videos/candidates/i8xrGCZdLJA.mp4,https://www.youtube.com/watch?v=i8xrGCZdLJA,mixed,yt_mikegales,orthodox,45,studio,,trainval,153.0,163.0,훅 강습
+mixed_yt32,videos/candidates/i8xrGCZdLJA.mp4,https://www.youtube.com/watch?v=i8xrGCZdLJA,mixed,yt_mikegales,orthodox,45,studio,,trainval,167.2,185.8,훅 강습; feet_out
+#mixed_yt33,videos/candidates/VpTvbZRG8sQ.mp4,https://www.youtube.com/watch?v=VpTvbZRG8sQ,mixed,yt_binijun,orthodox,front,outdoor,,trainval,27.8,37.4,펀치 연구 강습; 제외: 말하며 손짓 (피크 4개 모두 펀치 아님)
+mixed_yt34,videos/candidates/VpTvbZRG8sQ.mp4,https://www.youtube.com/watch?v=VpTvbZRG8sQ,mixed,yt_binijun,orthodox,front,outdoor,,trainval,167.2,178.6,펀치 연구 강습 (171초 작은 삽입 화면)
+mixed_yt35,videos/candidates/VpTvbZRG8sQ.mp4,https://www.youtube.com/watch?v=VpTvbZRG8sQ,mixed,yt_binijun,orthodox,45,outdoor,,trainval,190.0,195.6,펀치 연구 강습 (훅)
+mixed_yt36,videos/candidates/VpTvbZRG8sQ.mp4,https://www.youtube.com/watch?v=VpTvbZRG8sQ,mixed,yt_binijun,orthodox,front,outdoor,,trainval,196.0,202.2,펀치 연구 강습 (201초 작은 삽입 화면)
+#mixed_yt37,videos/candidates/VpTvbZRG8sQ.mp4,https://www.youtube.com/watch?v=VpTvbZRG8sQ,mixed,yt_binijun,orthodox,45,outdoor,,trainval,213.0,222.2,펀치 연구 강습 (앞손); 제외: 피크 7개 모두 가드·말하는 자세
+#mixed_yt38,videos/candidates/Z290ShpHguU.mp4,https://www.youtube.com/watch?v=Z290ShpHguU,mixed,yt_tbohu,orthodox,45,gym,,trainval,305.0,341.4,따라하기 콤비네이션 (tbohubDKgMY 와 같은 체육관·사람으로 봄); feet_out; 제외: 프레임이 작고 손 신호가 프레임과 안 맞아 잽·크로스 구분 불확실
+mixed_yt39,videos/candidates/JnkELtSZBRg.mp4,https://www.youtube.com/watch?v=JnkELtSZBRg,mixed,yt_jnkel,orthodox,side,home,,trainval,692.6,722.4,앞손 어퍼컷 방송
+mixed_yt40,videos/candidates/JnkELtSZBRg.mp4,https://www.youtube.com/watch?v=JnkELtSZBRg,mixed,yt_jnkel,orthodox,45,home,,trainval,745.0,764.0,앞손 어퍼컷 방송
+mixed_yt41,videos/candidates/JnkELtSZBRg.mp4,https://www.youtube.com/watch?v=JnkELtSZBRg,mixed,yt_jnkel,orthodox,side,home,,trainval,820.2,849.8,앞손 어퍼컷 방송
+mixed_yt42,videos/candidates/JnkELtSZBRg.mp4,https://www.youtube.com/watch?v=JnkELtSZBRg,mixed,yt_jnkel,orthodox,45,home,,trainval,943.0,974.0,앞손 어퍼컷 방송
+mixed_yt43,videos/candidates/JnkELtSZBRg.mp4,https://www.youtube.com/watch?v=JnkELtSZBRg,mixed,yt_jnkel,orthodox,45,home,,trainval,981.0,1000.8,앞손 어퍼컷 방송
+mixed_yt44,videos/candidates/eBxn21FtqPg.mp4,https://www.youtube.com/watch?v=eBxn21FtqPg,mixed,yt_tonyjeffries,orthodox,front,gym,,trainval,10.4,33.7,어퍼컷 강습 (타이머·작은 삽입 화면)
+mixed_yt45,videos/candidates/eBxn21FtqPg.mp4,https://www.youtube.com/watch?v=eBxn21FtqPg,mixed,yt_tonyjeffries,orthodox,front,gym,,trainval,124.1,142.2,어퍼컷 강습
+mixed_yt46,videos/candidates/gFG3UbMMmWI.mp4,https://www.youtube.com/watch?v=gFG3UbMMmWI,mixed,yt_mikegales,orthodox,front,studio,,trainval,80.7,109.3,어퍼컷 강습 (양손)
