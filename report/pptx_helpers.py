@@ -135,8 +135,12 @@ class Deck:
         return sl
 
     def finish(self, out, thanks=None):
-        sl = self.thanks_slide if self.tpl else self._add()
-        if thanks:
+        """thanks=None 이면 감사 슬라이드 없이 끝낸다 (템플릿의 감사 슬라이드도 지움)."""
+        if thanks is None:
+            if self.tpl:
+                _drop_slide(self.prs, self.thanks_slide)
+        else:
+            sl = self.thanks_slide if self.tpl else self._add()
             thanks(self, sl)
         if self.tpl:
             self.prs.part.rename_slide_parts([sid.rId for sid in self.prs.slides._sldIdLst])

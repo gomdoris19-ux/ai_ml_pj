@@ -348,7 +348,7 @@ def main():
     story.add_story(S)
     results_slides.build(deck, S, ROOT)
     contents(deck)
-    deck.finish(OUT, thanks)
+    deck.finish(OUT)   # 감사 슬라이드 없이 (내용 마지막 = 재현성)
     print("→", OUT, f"(내용 슬라이드 {len(deck._new)}장)")
 
 
