@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 1080,
+  "height": 1920,
+  "n_frames": 1273,
+  "n_frames_reported": 4434,
+  "n_detected": 1273,
+  "detection_rate": 1.0,
+  "duration_s": 42.43333333333333,
+  "t_start": 101.2,
+  "t_end": 143.6,
+  "video_id": "uppercut_me_s1_front",
+  "video_path": "videos\\R1_s1_home_front.mp4",
+  "url": "",
+  "stream": null,
+  "source_row": {
+    "video_id": "uppercut_me_s1_front",
+    "file": "videos/R1_s1_home_front.mp4",
+    "url": "",
+    "class": "uppercut",
+    "person": "me",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "home",
+    "date": "2026-12-19",
+    "split": "test",
+    "t_start": "101.2",
+    "t_end": "143.6",
+    "note": "세션1 앞손8 뒷손8"
+  }
+}

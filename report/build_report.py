@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from pptx_helpers import (Deck, text, box, arrow, image, table, bar_chart, todo, notes, fill_bg, circle,  # noqa: E402
+                          after_exam, load_test,
                           BLUE, ACCENT, INK, SOFT, TEXT, MUTED, LIGHT, WARN, GOOD, GREY_BG, WHITE, LEFT, WIDTH,
                           CONTENT_TOP)
 from pptx.dml.color import RGBColor  # noqa: E402
@@ -254,19 +255,41 @@ def s_test_independence(deck):
     sl = deck.slide(SEC1, "테스트 영상은 사람·장소·세션이 모두 학습과 다르다")
     rows = [["", "학습·검증 (trainval)", "테스트 (test) · 데모 (demo)"],
             ["사람", f"YouTube 강사·선수 {D['n_persons']}명", "본인 (학습 데이터에 없음)"],
-            ["장소", "체육관·스튜디오·강사 집·야외", "본인 집 (세션 2는 다른 방·조명)"],
-            ["세션", "영상마다 다름", "세션 1·2: 다른 날 · 다른 옷"],
-            ["카메라", "강습 영상 (편집된 구간 제외)", "휴대폰 후면, 고정, 전신"],
+            ["장소", "체육관·스튜디오·강사 집·야외", "본인 집 (방 한 곳)"],
+            ["세션", "영상마다 다름", "1회 촬영 (2026-12-19), 학습 영상과 다른 날·옷"],
+            ["카메라", "강습 영상 (편집된 구간 제외)", "휴대폰 후면, 고정, 세로 전신 (1080×1920, 30fps)"],
             ["분할", "사람 단위 5-fold (한 사람은 한 fold 에만)", "p2 가 test 사람이 trainval 에 있으면 멈춤"]]
     table(sl, rows, LEFT, CONTENT_TOP + 4, 520, col_w=[0.9, 2.6, 2.6], size=12, row_h=34, bold_first_col=True)
     text(sl, LEFT, 330, 520, 180, [
-        ("촬영 계획 (docs/촬영목록.md)", {"bold": True, "color": BLUE, "size": 13}),
-        ("녹화 R1~R4 = 각도·자세 4조건 (정면 / 측면 / 45° / southpaw 정면) × 4클래스 = 테스트 클립 16개", {"bullet": True}),
-        ("클립마다 가드 2초 → 펀치 15번(훅·어퍼컷은 앞손 8 + 뒷손 8) → 손뼉. 손뼉으로 클립 경계 자동 검출 (find_clips.py)", {"bullet": True}),
-        ("R5 데모: 콤비네이션 순서표 44펀치, 순서표와 검출 피크를 맞춰 정답 초안 (make_demo_gt.py)", {"bullet": True}),
-    ], size=12)
-    todo(sl, 590, CONTENT_TOP + 4, 330, 180, "촬영 날짜 · 장소 · 클립별 검출률\n(data/raw_keypoints/detection_report.csv)")
-    todo(sl, 590, 310, 330, 190, "테스트 클립 펀치 수 표\n(tools/run_test_demo.py prep 후 확인한 라벨)")
+        ("촬영 (계획: docs/촬영목록.md)", {"bold": True, "color": BLUE, "size": 13}),
+        ("계획은 R1~R4 (정면 / 측면 / 45° / southpaw) × 4클래스였으나 실제로는 R1 정면 1조건만 촬영 → 테스트 클립 4개", {"bullet": True}),
+        ("클립마다 가드 → 펀치 15번(훅·어퍼컷은 앞손 8 + 뒷손 8) → 손뼉. 손뼉이 자동 기준(0.07 m)에 걸리지 않아 손뼉 시각 4개를 직접 지정 (find_clips.py --claps)", {"bullet": True}),
+        ("R5 데모: 콤비네이션 순서표 44펀치. 순서표와 검출 피크를 맞춘 초안을 0.25초 간격 프레임으로 확인해 고침", {"bullet": True}),
+        ("영상은 소리를 지우고(tools/strip_audio.py, 화면은 원본과 같음) 저장, 보여 주는 영상은 얼굴을 흐림", {"bullet": True}),
+    ], size=11)
+    after_exam(sl)
+    T = load_test(ROOT)
+    if T is None:
+        todo(sl, 590, CONTENT_TOP + 4, 330, 180, "촬영 날짜 · 장소 · 클립별 검출률\n(data/raw_keypoints/detection_report.csv)")
+        todo(sl, 590, 310, 330, 190, "테스트 클립 펀치 수 표\n(tools/run_test_demo.py prep 후 확인한 라벨)")
+        return
+    det = T["det"]
+    ids = [("jab_me_s1_front", "R1 jab"), ("cross_me_s1_front", "R1 cross"), ("hook_me_s1_front", "R1 hook"),
+           ("uppercut_me_s1_front", "R1 uppercut"), ("combo_demo", "R5 데모")]
+    rows = [["클립", "프레임", "검출률"]] + [[name, det[v]["n_frames"], f"{float(det[v]['detection_rate']) * 100:.1f}%"]
+                                         for v, name in ids if v in det]
+    text(sl, 590, CONTENT_TOP, 330, 20, "촬영 2026-12-19 · 본인 집 · MediaPipe 검출률", size=12, bold=True, color=BLUE)
+    table(sl, rows, 590, CONTENT_TOP + 22, 330, col_w=[1.6, 1, 1], size=11, row_h=24, align=["l", "r", "r"])
+    pv = {r["video_id"]: r for r in T["per_video"]}
+    how = {"jab_me_s1_front": "검출 기준을 낮춰(0.22) 다시 찾음 + 1개 직접 추가",
+           "cross_me_s1_front": "자동 검출 확인", "hook_me_s1_front": "자동 검출 확인",
+           "uppercut_me_s1_front": "자동 검출 확인"}
+    rows = [["클립", "정답 펀치", "라벨 방법"]] + [[name, pv[v]["n_events_true"], how[v]] for v, name in ids[:4] if v in pv]
+    dv = T["demo_video"][0] if T["demo_video"] else None
+    if dv:
+        rows.append(["R5 데모", dv["n_events_true"], "순서표 + 프레임 확인 (8개 직접 추가)"])
+    text(sl, 590, 300, 330, 20, "정답 펀치 수 (펀치 아닌 손짓은 'other' 로 빼고 채점)", size=12, bold=True, color=BLUE)
+    table(sl, rows, 590, 322, 330, col_w=[1.1, 0.8, 2.6], size=10, row_h=28, align=["l", "r", "l"])
 
 
 # ============================================================================

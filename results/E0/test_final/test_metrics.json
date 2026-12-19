@@ -1,0 +1,349 @@
+{
+  "exp": "E0",
+  "model": "mlp",
+  "features": "raw",
+  "labels": [
+    "jab",
+    "cross",
+    "hook",
+    "uppercut"
+  ],
+  "stride": 3,
+  "smooth": 5,
+  "videos": [
+    "jab_me_s1_front",
+    "cross_me_s1_front",
+    "hook_me_s1_front",
+    "uppercut_me_s1_front"
+  ],
+  "frame": {
+    "accuracy": 0.2759732209273494,
+    "macro_f1": 0.2030557648460572,
+    "per_class": {
+      "jab": {
+        "precision": 0.05921052631578947,
+        "recall": 0.03614457831325301,
+        "f1": 0.04488778054862843,
+        "support": 747
+      },
+      "cross": {
+        "precision": 1.0,
+        "recall": 0.021176470588235293,
+        "f1": 0.04147465437788018,
+        "support": 850
+      },
+      "hook": {
+        "precision": 0.373806275579809,
+        "recall": 0.471195184866724,
+        "f1": 0.41688855077976417,
+        "support": 1163
+      },
+      "uppercut": {
+        "precision": 0.2484472049689441,
+        "recall": 0.408483896307934,
+        "f1": 0.30897207367795604,
+        "support": 1273
+      }
+    },
+    "confusion": [
+      [
+        27,
+        0,
+        15,
+        705
+      ],
+      [
+        138,
+        18,
+        360,
+        334
+      ],
+      [
+        81,
+        0,
+        548,
+        534
+      ],
+      [
+        210,
+        0,
+        543,
+        520
+      ]
+    ],
+    "labels": [
+      "jab",
+      "cross",
+      "hook",
+      "uppercut"
+    ],
+    "n": 4033,
+    "top_confused": "hook<->uppercut (1077)",
+    "by_view": {
+      "front": {
+        "accuracy": 0.2759732209273494,
+        "n": 4033
+      }
+    },
+    "by_stance": {
+      "orthodox": {
+        "accuracy": 0.2759732209273494,
+        "n": 4033
+      }
+    }
+  },
+  "event": {
+    "accuracy": 0.296875,
+    "macro_f1": 0.2109666057034478,
+    "per_class": {
+      "guard": {
+        "precision": NaN,
+        "recall": NaN,
+        "f1": NaN,
+        "support": 0
+      },
+      "jab": {
+        "precision": 0.3333333333333333,
+        "recall": 0.13333333333333333,
+        "f1": 0.19047619047619044,
+        "support": 15
+      },
+      "cross": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 13
+      },
+      "hook": {
+        "precision": 0.358974358974359,
+        "recall": 0.7777777777777778,
+        "f1": 0.49122807017543857,
+        "support": 18
+      },
+      "uppercut": {
+        "precision": 0.15789473684210525,
+        "recall": 0.16666666666666666,
+        "f1": 0.16216216216216214,
+        "support": 18
+      }
+    },
+    "confusion": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        1,
+        12
+      ],
+      [
+        0,
+        0,
+        0,
+        13,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        14,
+        4
+      ],
+      [
+        0,
+        4,
+        0,
+        11,
+        3
+      ]
+    ],
+    "labels": [
+      "guard",
+      "jab",
+      "cross",
+      "hook",
+      "uppercut"
+    ],
+    "n": 64,
+    "top_confused": "jab<->uppercut (16)"
+  },
+  "window": {
+    "accuracy": 0.2669172932330827,
+    "macro_f1": 0.20660986836792372,
+    "per_class": {
+      "jab": {
+        "precision": 0.02702702702702703,
+        "recall": 0.02,
+        "f1": 0.022988505747126433,
+        "support": 50
+      },
+      "cross": {
+        "precision": 0.6,
+        "recall": 0.05357142857142857,
+        "f1": 0.0983606557377049,
+        "support": 56
+      },
+      "hook": {
+        "precision": 0.35051546391752575,
+        "recall": 0.44155844155844154,
+        "f1": 0.3908045977011494,
+        "support": 77
+      },
+      "uppercut": {
+        "precision": 0.25984251968503935,
+        "recall": 0.39759036144578314,
+        "f1": 0.3142857142857142,
+        "support": 83
+      }
+    },
+    "confusion": [
+      [
+        1,
+        0,
+        6,
+        43
+      ],
+      [
+        16,
+        3,
+        19,
+        18
+      ],
+      [
+        10,
+        0,
+        34,
+        33
+      ],
+      [
+        10,
+        2,
+        38,
+        33
+      ]
+    ],
+    "labels": [
+      "jab",
+      "cross",
+      "hook",
+      "uppercut"
+    ],
+    "n": 266,
+    "top_confused": "hook<->uppercut (71)",
+    "by_view": {
+      "front": {
+        "accuracy": 0.2669172932330827,
+        "n": 266
+      }
+    },
+    "by_stance": {
+      "orthodox": {
+        "accuracy": 0.2669172932330827,
+        "n": 266
+      }
+    },
+    "by_video": {
+      "cross_me_s1_front": {
+        "accuracy": 0.05357142857142857,
+        "n": 56
+      },
+      "hook_me_s1_front": {
+        "accuracy": 0.44155844155844154,
+        "n": 77
+      },
+      "jab_me_s1_front": {
+        "accuracy": 0.02,
+        "n": 50
+      },
+      "uppercut_me_s1_front": {
+        "accuracy": 0.39759036144578314,
+        "n": 83
+      }
+    }
+  },
+  "per_video": [
+    {
+      "video_id": "jab_me_s1_front",
+      "class": "jab",
+      "person": "me",
+      "view": "front",
+      "stance": "orthodox",
+      "frame_acc": 0.036,
+      "event_acc": 0.133,
+      "n_events_true": 15,
+      "gt_source": "manual",
+      "true_jab": 15,
+      "true_cross": 0,
+      "true_hook": 0,
+      "true_uppercut": 0,
+      "pred_jab": 3,
+      "pred_cross": 0,
+      "pred_hook": 3,
+      "pred_uppercut": 6
+    },
+    {
+      "video_id": "cross_me_s1_front",
+      "class": "cross",
+      "person": "me",
+      "view": "front",
+      "stance": "orthodox",
+      "frame_acc": 0.021,
+      "event_acc": 0.0,
+      "n_events_true": 13,
+      "gt_source": "manual",
+      "true_jab": 0,
+      "true_cross": 13,
+      "true_hook": 0,
+      "true_uppercut": 0,
+      "pred_jab": 12,
+      "pred_cross": 3,
+      "pred_hook": 15,
+      "pred_uppercut": 14
+    },
+    {
+      "video_id": "hook_me_s1_front",
+      "class": "hook",
+      "person": "me",
+      "view": "front",
+      "stance": "orthodox",
+      "frame_acc": 0.471,
+      "event_acc": 0.778,
+      "n_events_true": 18,
+      "gt_source": "manual",
+      "true_jab": 0,
+      "true_cross": 0,
+      "true_hook": 18,
+      "true_uppercut": 0,
+      "pred_jab": 9,
+      "pred_cross": 0,
+      "pred_hook": 17,
+      "pred_uppercut": 23
+    },
+    {
+      "video_id": "uppercut_me_s1_front",
+      "class": "uppercut",
+      "person": "me",
+      "view": "front",
+      "stance": "orthodox",
+      "frame_acc": 0.408,
+      "event_acc": 0.167,
+      "n_events_true": 18,
+      "gt_source": "manual",
+      "true_jab": 0,
+      "true_cross": 0,
+      "true_hook": 0,
+      "true_uppercut": 18,
+      "pred_jab": 13,
+      "pred_cross": 0,
+      "pred_hook": 21,
+      "pred_uppercut": 20
+    }
+  ]
+}

@@ -1,6 +1,10 @@
 video_id,class,person,split,fps,n_frames,n_detected,detection_rate,warn
+combo_demo,combo,me,demo,30.000,1929,1887,0.978,0
+cross_me_s1_front,cross,me,test,30.000,859,859,1.000,0
 cross_yt01,cross,yt_bz3b,trainval,29.970,569,569,1.000,0
 cross_yt02,cross,yt_begm,trainval,25.000,206,206,1.000,0
+hook_me_s1_front,hook,me,test,30.000,1183,1183,1.000,0
+jab_me_s1_front,jab,me,test,30.000,772,772,1.000,0
 jab_yt01,jab,yt_bz3b,trainval,29.970,839,839,1.000,0
 jab_yt02,jab,yt_kimsinyong,trainval,30.000,822,822,1.000,0
 jab_yt03,jab,yt_kimsinyong,trainval,30.000,469,469,1.000,0
@@ -120,6 +124,7 @@ mixed_yt96,mixed,yt_ironboy,trainval,24.000,151,151,1.000,0
 mixed_yt97,mixed,yt_ironboy,trainval,24.000,218,218,1.000,0
 mixed_yt98,mixed,yt_ironboy,trainval,24.000,185,185,1.000,0
 mixed_yt99,mixed,yt_ironboy,trainval,24.000,190,190,1.000,0
+uppercut_me_s1_front,uppercut,me,test,30.000,1273,1273,1.000,0
 uppercut_yt01,uppercut,yt_kidsv,trainval,23.976,1527,1527,1.000,0
 uppercut_yt02,uppercut,yt_mikegales,trainval,29.970,629,629,1.000,0
 uppercut_yt03,uppercut,yt_mikegales,trainval,29.970,425,424,0.998,0

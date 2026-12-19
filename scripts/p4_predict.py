@@ -42,7 +42,7 @@ from importlib import import_module  # noqa: E402
 from common import (get_paths, add_data_arg, load_sources, load_annotations, read_event_csv,  # noqa: E402
                     load_sequence, load_raw_npz, compute_features, segment_windows, frame_event_info, window_label,
                     confusion_matrix, metrics_from_cm, group_accuracy, plot_confusion, save_json,
-                    POSE_CONNECTIONS, CLASS_COLORS, PUNCH_CLASSES, GUARD)
+                    POSE_CONNECTIONS, CLASS_COLORS, PUNCH_CLASSES, GUARD, face_box, blur_face)
 
 # 원본처럼 학습에 쓴 모델 코드를 p3 에서 가져온다
 p3 = import_module("p3_train_mlp")
@@ -185,8 +185,11 @@ def _bgr(name):
     return int(b * 255), int(g * 255), int(r * 255)
 
 
-def render_overlay(out_path, video_path, raw, times, gt, pred, frame_prob, label_names, runs, max_width=960):
-    """원본 영상 위에 뼈대·예측·확신도를 그린다. 영상 파일이 없으면 검은 배경에 뼈대만 그린다."""
+def render_overlay(out_path, video_path, raw, times, gt, pred, frame_prob, label_names, runs, max_width=960,
+                   blur=False):
+    """원본 영상 위에 뼈대·예측·확신도를 그린다. 영상 파일이 없으면 검은 배경에 뼈대만 그린다.
+    blur 면 p1 의 얼굴 좌표(0~10)로 얼굴을 흐린다 (화면 표시만 바뀌고 예측에는 영향 없음)."""
+    last_box, last_ri = None, -999
     cap = cv2.VideoCapture(str(video_path)) if video_path and Path(video_path).exists() else None
     if cap is not None and cap.isOpened():
         fps = cap.get(cv2.CAP_PROP_FPS) or raw["fps"]
@@ -230,6 +233,13 @@ def render_overlay(out_path, video_path, raw, times, gt, pred, frame_prob, label
         # 2D 뼈대 (p1 의 이미지 좌표, 가장 가까운 프레임)
         ri = int(np.argmin(np.abs(raw["times"] - t)))
         pts = raw["image"][ri, :, :2] * scale
+        if blur:
+            box = face_box(pts)
+            if box is not None:
+                last_box, last_ri = box, ri
+            elif ri - last_ri > 30:   # 1초 넘게 못 찾으면 화면 위쪽 전체를 가림 (얼굴이 드러나지 않게)
+                last_box = (0, 0, out_w, out_h * 0.35)
+            blur_face(frame, last_box)
         if np.isfinite(pts).all():
             for a, b in POSE_CONNECTIONS:
                 cv2.line(frame, tuple(pts[a].astype(int)), tuple(pts[b].astype(int)), (0, 255, 255), 2)
@@ -287,6 +297,7 @@ def main():
     ap.add_argument("--min-punch-frames", type=int, default=3, help="펀치 한 번으로 셀 최소 연속 프레임")
     ap.add_argument("--no-video", action="store_true", help="오버레이 mp4 를 만들지 않음 (빠름)")
     ap.add_argument("--max-width", type=int, default=960)
+    ap.add_argument("--blur-face", action="store_true", help="오버레이 영상에서 얼굴을 흐림 (내 테스트·데모 영상용)")
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--final", action="store_true",
                     help="p3 --final 로 trainval 전체 재학습한 checkpoints/<exp>_final.pth 를 씀 (출력 폴더 이름 끝에 _final)")
@@ -326,6 +337,8 @@ def main():
         gt = frame_ground_truth(seq["times"], events, labels, r["class"], ds_cfg["labels"],
                                 ckpt["seq_len"], ds_cfg.get("center_frac", 0.5))
         runs = predicted_runs(seq["times"], pred, labels, args.min_punch_frames)
+        # 펀치 단위 채점은 진짜 펀치만. 'other'(손짓·준비동작)는 창·프레임 라벨에만 쓰고 여기선 뺀다
+        events = [e for e in events if e["label"] in PUNCH_CLASSES]
         ev_lab = event_predictions(seq["times"], pred, events, labels)
 
         m = (gt >= 0) & (pred >= 0)
@@ -360,7 +373,7 @@ def main():
             raw = load_raw_npz(paths["raw"] / f"{vid}.npz")
             video_path = paths["data"] / r["file"] if r["file"] else paths["videos"] / f"{vid}.mp4"
             render_overlay(out_dir / f"{vid}_overlay.mp4", video_path, raw, seq["times"], gt, pred, frame_prob,
-                           labels, runs, args.max_width)
+                           labels, runs, args.max_width, blur=args.blur_face)
 
     # --- 전체 지표
     result = {"exp": args.exp, "model": ckpt["model"], "features": ds_cfg["features"], "labels": labels,

@@ -1,0 +1,214 @@
+{
+  "exp": "E12",
+  "model": "cnn",
+  "features": "shoulder",
+  "labels": [
+    "guard",
+    "jab",
+    "cross",
+    "hook",
+    "uppercut"
+  ],
+  "stride": 3,
+  "smooth": 5,
+  "videos": [
+    "combo_demo"
+  ],
+  "frame": {
+    "accuracy": 0.6308851224105462,
+    "macro_f1": 0.44544680316187846,
+    "per_class": {
+      "guard": {
+        "precision": 0.5924276169265034,
+        "recall": 1.0,
+        "f1": 0.744055944055944,
+        "support": 532
+      },
+      "jab": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 160
+      },
+      "cross": {
+        "precision": 1.0,
+        "recall": 0.050314465408805034,
+        "f1": 0.09580838323353294,
+        "support": 159
+      },
+      "hook": {
+        "precision": 0.883495145631068,
+        "recall": 0.8584905660377359,
+        "f1": 0.8708133971291866,
+        "support": 106
+      },
+      "uppercut": {
+        "precision": 0.8478260869565217,
+        "recall": 0.37142857142857144,
+        "f1": 0.5165562913907285,
+        "support": 105
+      }
+    },
+    "confusion": [
+      [
+        532,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        160,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        139,
+        0,
+        8,
+        12,
+        0
+      ],
+      [
+        1,
+        7,
+        0,
+        91,
+        7
+      ],
+      [
+        66,
+        0,
+        0,
+        0,
+        39
+      ]
+    ],
+    "labels": [
+      "guard",
+      "jab",
+      "cross",
+      "hook",
+      "uppercut"
+    ],
+    "n": 1062,
+    "top_confused": "guard<->jab (160)",
+    "by_view": {
+      "front": {
+        "accuracy": 0.6308851224105462,
+        "n": 1062
+      }
+    },
+    "by_stance": {
+      "orthodox": {
+        "accuracy": 0.6308851224105462,
+        "n": 1062
+      }
+    }
+  },
+  "event": {
+    "accuracy": 0.2727272727272727,
+    "macro_f1": 0.4059294871794872,
+    "per_class": {
+      "guard": {
+        "precision": 0.0,
+        "recall": NaN,
+        "f1": NaN,
+        "support": 0
+      },
+      "jab": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 14
+      },
+      "cross": {
+        "precision": 1.0,
+        "recall": 0.07142857142857142,
+        "f1": 0.13333333333333333,
+        "support": 14
+      },
+      "hook": {
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875,
+        "support": 8
+      },
+      "uppercut": {
+        "precision": 0.8,
+        "recall": 0.5,
+        "f1": 0.6153846153846154,
+        "support": 8
+      }
+    },
+    "confusion": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        12,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        7,
+        1
+      ],
+      [
+        4,
+        0,
+        0,
+        0,
+        4
+      ]
+    ],
+    "labels": [
+      "guard",
+      "jab",
+      "cross",
+      "hook",
+      "uppercut"
+    ],
+    "n": 44,
+    "top_confused": "guard<->jab (14)"
+  },
+  "per_video": [
+    {
+      "video_id": "combo_demo",
+      "class": "combo",
+      "person": "me",
+      "view": "front",
+      "stance": "orthodox",
+      "frame_acc": 0.631,
+      "event_acc": 0.273,
+      "n_events_true": 44,
+      "gt_source": "gt",
+      "true_jab": 14,
+      "true_cross": 14,
+      "true_hook": 8,
+      "true_uppercut": 8,
+      "pred_jab": 2,
+      "pred_cross": 1,
+      "pred_hook": 7,
+      "pred_uppercut": 4
+    }
+  ]
+}

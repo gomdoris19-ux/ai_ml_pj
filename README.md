@@ -73,7 +73,7 @@ python scripts/p3_train_mlp.py --exp E12 --model cnn --cv --final
 (촬영 방법과 파일 이름은 [docs/촬영목록.md](docs/촬영목록.md)).
 
 ```bash
-python tools/run_test_demo.py prep --date 2026-12-20   # 손뼉으로 클립 경계 → p1 → p1_2 → 라벨 초안·확인 그림
+python tools/run_test_demo.py prep --date 2026-12-19   # 손뼉으로 클립 경계 → p1 → p1_2 → 라벨 초안·확인 그림
 # (그림을 보고 틀린 피크만 tools/make_punch_labels.py --set 으로 고침)
 python tools/run_test_demo.py eval                     # 라벨 확정 → p2 → p4 --final (최종 모델 + E0) → results/test_summary.md
 ```
@@ -89,7 +89,8 @@ python scripts/p4_predict.py --exp FINAL --final --ids combo_demo --gt data/anno
 
 출력 (`results/<exp>/test_final/`, 데모는 `predict_final/`): `<id>_overlay.mp4`(원본 영상 + 2D 뼈대 + 예측 라벨 + 확신도 막대 + 펀치 횟수,
 틀리면 빨간 테두리), `<id>_timeline.png`(정답·예측·확신도), `confusion_*.png`, `test_metrics.json`, `per_video.csv`.
-오버레이 영상은 원본 영상이 있어야 만들어진다 (영상은 GitHub 에 올리지 않음).
+오버레이 영상은 원본 영상이 있어야 만들어진다 (영상은 GitHub 에 올리지 않음). `--blur-face` 를 주면 키포인트의 얼굴 좌표로 얼굴을 흐린다 (eval 의 데모는 기본으로 켬, 예측에는 영향 없음).
+원본 영상의 소리는 `tools/strip_audio.py <영상> --inplace` 로 지운다 (오디오 바이트만 0 으로, 화면 프레임은 그대로).
 
 ## 5. 결과 요약
 
@@ -97,9 +98,9 @@ python scripts/p4_predict.py --exp FINAL --final --ids combo_demo --gt data/anno
 각 fold 는 고정 30 epoch 의 마지막 모델로 채점한다 (검증 fold 로 epoch 를 고르면 정확도가 실험 14개 평균 0.07, 0.02~0.12 낙관적으로 나옴).
 모델 선택은 CV 로만 했다 (테스트는 최종 모델과 E0 에 한 번만). 진단·해석은 `results/experiments.csv`, 기록은 `docs/진행기록.md`.
 
-| 실험 | 바꾼 것 (한 가지) | CV 정확도 | CV macro-F1 | seed 3개 평균 F1 | 테스트 |
+| 실험 | 바꾼 것 (한 가지) | CV 정확도 | CV macro-F1 | seed 3개 평균 F1 | 테스트 창 macro-F1 |
 |---|---|---|---|---|---|
-| E0 | 원본 그대로: MLP, raw 99, 4클래스, 모든 창에 영상 라벨 | 0.321±0.057 | 0.255±0.034 |  | 촬영 후 |
+| E0 | 원본 그대로: MLP, raw 99, 4클래스, 모든 창에 영상 라벨 | 0.321±0.057 | 0.255±0.034 |  | 0.207 |
 | E1 | guard 클래스 + 펀치 구간 라벨 규칙 (5클래스) | 0.512±0.145 | 0.313±0.066 |  |  |
 | E2 | p1_2 보간·자르기 + 30fps 리샘플 | 0.546±0.099 | 0.323±0.071 | 0.327 |  |
 | E3 | 크기 정규화 (몸통 길이) | 0.590±0.120 | 0.362±0.056 | 0.342 |  |
@@ -111,7 +112,7 @@ python scripts/p4_predict.py --exp FINAL --final --ids combo_demo --gt data/anno
 | E9 | 클래스 가중치 (guard 불균형 대응) | 0.467±0.087 | 0.326±0.032 |  |  |
 | E10 | CNN + 클래스 가중치 | 0.635±0.072 | 0.423±0.039 |  |  |
 | E11 | CNN + 학습 때 데이터 증강 (회전 ±20°·크기 ±10%·잡음) | 0.666±0.080 | 0.462±0.040 | 0.444 |  |
-| **E12 (최종)** | CNN 에서 yaw 정렬 빼기 | 0.661±0.119 | 0.451±0.076 | 0.446 | 촬영 후 |
+| **E12 (최종)** | CNN 에서 yaw 정렬 빼기 | 0.661±0.119 | 0.451±0.076 | 0.446 | **0.546** |
 | E13 | yaw 없이 + 학습 때 데이터 증강 | 0.618±0.135 | 0.432±0.087 | 0.409 |  |
 
 - E0 은 4클래스(guard 없음)라 macro-F1 을 그대로 비교하기 어렵다. 펀치 클래스별 F1: jab 0.56→0.59, cross 0.08→0.23, hook 0.12→0.33, uppercut 0.30→0.50 (E0→E12)
@@ -120,7 +121,22 @@ python scripts/p4_predict.py --exp FINAL --final --ids combo_demo --gt data/anno
 - 가장 큰 개선: guard 클래스·펀치 구간 라벨 (E1), 1D-CNN (E8, 5개 fold 모두 상승). yaw 정렬은 오히려 낮춤 (회전각을 깊이 z 로 정하는데 z 가 부정확)
 - 남은 실패 (`results/failure_analysis/E12.md`): uppercut→hook·guard, cross recall 0.21. 클래스마다 한 사람에게 몰린 데이터
   (uppercut 창의 61% IRON BOY, hook 창의 47% tbohu) → hook 은 tbohu 0.69, 다른 사람은 0~0.18. 각도별 정확도 정면 0.71 > 45° 0.57 > 측면 0.52
-- 테스트(내 영상, 학습에 없는 사람·장소·날짜)·데모 결과는 촬영 후 `tools/run_test_demo.py eval` 이 `results/test_summary.md` 에 쓴다
+### 테스트·데모 (평가 이후 추가, 2026-12-19 촬영)
+
+본인 영상 (학습에 없는 사람·장소·날짜), 정면 orthodox 1조건만 촬영 (계획의 측면·45°·southpaw 는 촬영하지 못함). 모델은 CV 로 고른 뒤 한 번만 실행. 전체 표: `results/test_summary.md`
+
+| 모델 | 테스트 창 acc | 테스트 창 macro-F1 | 테스트 프레임 acc | 테스트 펀치 acc (64개) | 데모 프레임 acc | 데모 펀치 acc (44개) |
+|---|---|---|---|---|---|---|
+| E0 | 0.267 | 0.207 | 0.276 | 0.297 | 0.223 | 0.182 |
+| **E12** | 0.760 | 0.546 | 0.759 | 0.469 | 0.631 | 0.273 |
+
+- 맞힌 펀치 (E12): 테스트 jab 5/15, cross 0/13, hook 15/18, uppercut 10/18 · 데모 jab 0/14, cross 1/14, hook 7/8, uppercut 4/8
+- 놓친 펀치는 거의 모두 guard 로 예측. 정면에서는 jab·cross 가 카메라 쪽(깊이)으로 뻗어 2D 로 잘 안 보이고, 깊이 z 는 부정확하다.
+  데모(콤비)는 펀치 28/44 가 jab·cross 이고 0.3~0.5초 간격으로 이어져 1초 창 안에서 묻힌다
+- 창 정확도 0.76 은 guard 창(recall 1.00)이 대부분이라 높게 나온다 → 펀치 단위 정확도를 같이 본다
+- 라벨: 잽 클립은 정면 신호가 약해 검출 기준을 낮춰(`--peak-height 0.22 --peak-prominence 0.12`) 다시 찾고 1개를 직접 추가.
+  데모는 순서표 초안을 0.25초 간격 프레임으로 확인해 고침. 손뼉 4개는 자동 기준에 안 걸려 `find_clips.py --claps` 로 직접 지정
+- 펀치 단위 채점에서 'other'(펀치 아닌 손짓) 구간을 빼도록 p4 를 고침 (전에는 guard 정답으로 세어 테스트 68개·데모 57개로 채점됨)
 
 ## 데이터
 
@@ -128,7 +144,7 @@ python scripts/p4_predict.py --exp FINAL --final --ids combo_demo --gt data/anno
   - `split`: `trainval`(학습·검증) / `test`(학습에 없는 사람·장소·날짜) / `demo`(콤비네이션 데모)
   - `t_start, t_end`: YouTube 강습 영상에서 섀도복싱 구간만 쓸 때 (초)
 - 학습·검증: YouTube 강습·섀도복싱 영상만 (영상마다 다른 사람, 출처 URL 기록)
-- 테스트: 본인을 집에서 직접 촬영 (세션 2개: 다른 날·다른 옷). 학습에 없는 사람·장소·세션이라 독립적이다
+- 테스트: 본인을 집에서 직접 촬영 (2026-12-19, 정면 1조건 4클립 + 데모 1개). 학습에 없는 사람·장소·날짜라 독립적이다. 본인 영상은 학습에 넣지 않는다
 - **사람 단위 분할**: 한 사람의 영상은 train / val / test 중 한 곳에만 들어간다 (p2 가 겹치면 오류로 멈춤).
 - 펀치 구간 라벨: p1_2 가 `data/annotations/<id>_auto.csv` 를 자동으로 만들고, 사람이 고친 `<id>.csv` 가 있으면 그것을 쓴다.
 
@@ -157,6 +173,8 @@ tools/     screen_candidates.py  YouTube 후보 영상에서 쓸 구간 자동 �
            find_clips.py         내 녹화에서 손뼉으로 클립 경계 찾기 → sources.csv
            make_demo_gt.py       데모 콤비네이션 순서표와 검출 펀치를 맞춰 정답 초안
            run_test_demo.py      테스트·데모 영상 처리와 평가를 명령 두 번으로 (prep / eval)
+           strip_audio.py        mp4 의 소리 트랙만 지움 (화면은 바이트 그대로)
+           blur_faces.py         보여 주기용 얼굴 흐림 사본 (_blur.mp4, 키포인트는 원본에서)
            analyze_failures.py   k-fold 검증 예측으로 실패 분석 → results/failure_analysis/
            compare_folds.py      같은 fold 끼리 두 실험 비교 → results/fold_compare.md
            seed_runs.py          seed 를 바꿔 다시 학습 → results/seed_summary.md

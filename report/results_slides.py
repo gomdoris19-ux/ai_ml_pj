@@ -5,7 +5,7 @@
 from pathlib import Path
 
 from pptx.dml.color import RGBColor
-from pptx_helpers import (text, box, arrow, image, table, bar_chart, todo, notes,
+from pptx_helpers import (text, box, arrow, image, table, bar_chart, todo, notes, after_exam, load_test,
                           BLUE, ACCENT, INK, SOFT, TEXT, MUTED, LIGHT, WARN, GOOD, GREY_BG, WHITE, LEFT, WIDTH, CONTENT_TOP)
 from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
@@ -23,6 +23,14 @@ def f3(x):
 
 def f2(x):
     return "–" if x is None or x != x else f"{x:.2f}"
+
+
+def _dig(m, *keys):
+    for k in keys:
+        if not isinstance(m, dict) or k not in m:
+            return None
+        m = m[k]
+    return m
 
 
 def cv(e):
@@ -147,7 +155,7 @@ def s_problem_shrank(deck, S):
         text(sl, x, CONTENT_TOP + 268, w, 120, p["msg"], size=11)
 
 
-def s_final_vs_base(deck, S):
+def s_final_vs_base(deck, S, root):
     E, F = S["exps"], S["final"]
     e0, ef = E["E0"], E[F]
     sl = deck.slide(SEC2, f"최종 모델 {F} vs 베이스라인 MLP (E0)")
@@ -164,7 +172,24 @@ def s_final_vs_base(deck, S):
               [("E0", [e0["f1"].get(c) or 0 for c in cats]), (F, [ef["f1"].get(c) or 0 for c in cats])],
               title="펀치 클래스별 F1 (k-fold 전체 예측)", colors=[RGBColor(0xC3, 0xC9, 0xD1), BLUE], max_val=1.0)
     text(sl, LEFT, 330, 470, 80, S.get("base_msg", ""), size=12)
-    todo(sl, 540, 360, 380, 140, "테스트(내 영상) 비교: 창·프레임·펀치 단위 정확도, macro-F1\n(tools/run_test_demo.py eval → results/test_summary.md)")
+    T = load_test(root)
+    if T is None:
+        todo(sl, 540, 360, 380, 140, "테스트(내 영상) 비교: 창·프레임·펀치 단위 정확도, macro-F1\n(tools/run_test_demo.py eval → results/test_summary.md)")
+    else:
+        after_exam(sl)
+        t0, tf = T["E0"]["test"], T[F]["test"]
+        d0, df = T["E0"]["demo"] or {}, T[F]["demo"] or {}
+        n_t, n_d = sum(int(r["n_events_true"]) for r in T["per_video"]), sum(int(r["n_events_true"]) for r in T["demo_video"])
+        g = lambda m, *k: f2(_dig(m, *k))  # noqa: E731
+        rows = [["테스트 (내 영상, 처음 봄)", "E0", F],
+                ["창 macro-F1 (R1 정면)", g(t0, "window", "macro_f1"), g(tf, "window", "macro_f1")],
+                ["프레임 정확도", g(t0, "frame", "accuracy"), g(tf, "frame", "accuracy")],
+                [f"펀치 단위 정확도 ({n_t}개)", g(t0, "event", "accuracy"), g(tf, "event", "accuracy")],
+                [f"데모 펀치 단위 ({n_d}개, 콤비)", g(d0, "event", "accuracy"), g(df, "event", "accuracy")]]
+        table(sl, rows, 540, 352, 380, col_w=[2.4, 0.8, 0.8], size=10, row_h=24, bold_first_col=True,
+              highlight_rows=(1,), align=["l", "c", "c"])
+        text(sl, 540, 474, 380, 40, "모델은 CV 로만 골랐고 테스트는 고른 뒤 한 번 실행. 창 정확도는 guard 가 대부분이라 펀치 단위를 같이 본다",
+             size=9, color=MUTED)
     notes(sl, "E0 은 영상 라벨이라 guard 가 없는 4클래스다. 클래스 수가 달라 macro-F1 을 그대로 비교하면 E0 에 유리할 수 있어 펀치 클래스별 F1 도 함께 보였다.")
 
 
@@ -228,17 +253,60 @@ def s_rewatch(deck, S, root):
         text(sl, 520, y + 14, 400, 186, cap, size=11)
 
 
-def s_other_conditions(deck, S):
+def s_other_conditions(deck, S, root):
     sl = deck.slide(SEC3, "다른 사람 · 각도 · 환경에서는 어디서 실패할까")
-    text(sl, LEFT, CONTENT_TOP, 450, 400, S.get("predict_msg", []), size=12)
-    todo(sl, 520, CONTENT_TOP + 4, 400, 180, "테스트 조건별 정확도 (front / side / 45 / southpaw)\n예측이 맞았는지 확인 → results/test_summary.md")
-    todo(sl, 520, 310, 400, 190, "테스트 혼동 행렬 + 펀치 횟수 (정답 vs 예측)\nresults/<final>/test_final/confusion_window.png, per_video.csv")
+    T = load_test(root)
+    if T is None:
+        text(sl, LEFT, CONTENT_TOP, 450, 400, S.get("predict_msg", []), size=12)
+        todo(sl, 520, CONTENT_TOP + 4, 400, 180, "테스트 조건별 정확도 (front / side / 45 / southpaw)\n예측이 맞았는지 확인 → results/test_summary.md")
+        todo(sl, 520, 310, 400, 190, "테스트 혼동 행렬 + 펀치 횟수 (정답 vs 예측)\nresults/<final>/test_final/confusion_window.png, per_video.csv")
+        return
+    after_exam(sl)
+    F = T["final"]
+    tf, df = T[F]["test"], T[F]["demo"] or {}
+    pc = _dig(tf, "window", "per_class") or {}
+    rec = lambda c: f2(_dig(pc, c, "recall"))  # noqa: E731
+    pv = {r["class"]: r for r in T["per_video"]}
+    hit = lambda c: (round(float(pv[c]["event_acc"]) * int(pv[c]["n_events_true"])), int(pv[c]["n_events_true"]))  # noqa: E731
+    det_min = min(float(r["detection_rate"]) for v, r in T["det"].items() if "_me_" in v)
+    # 왼쪽: 평가 전에 쓴 예측 (그대로) → 테스트로 확인
+    msg = S.get("predict_msg", [])[:1] + [
+        ("평가 전 예측 → 테스트로 확인 (R1 정면만 촬영)", {"bold": True, "color": BLUE, "size": 12}),
+        (f"정면이 가장 잘 맞을 것 → 정면 창 정확도 {f2(_dig(tf, 'window', 'by_view', 'front', 'accuracy'))}. "
+         "측면·45°·southpaw 는 촬영하지 못해 k-fold 결과(0.71 / 0.57 / 0.52)로만 남음", {"bullet": True, "size": 11}),
+        (f"cross 가 약할 것 → 맞음: 창 recall {rec('cross')}, 펀치 {hit('cross')[0]}/{hit('cross')[1]}. "
+         f"jab 도 {hit('jab')[0]}/{hit('jab')[1]}: 정면에서는 팔이 카메라 쪽(깊이)으로 뻗어 2D 로 거의 안 보임", {"bullet": True, "size": 11}),
+        (f"hook 이 약할 것 → 틀림: 펀치 {hit('hook')[0]}/{hit('hook')[1]} (팔이 옆으로 움직여 정면에서 잘 보임)", {"bullet": True, "size": 11}),
+        (f"집에서 검출률이 떨어질 것 → 틀림: 세로 전신 촬영으로 {det_min * 100:.0f}%", {"bullet": True, "size": 11}),
+        (f"데모(콤비)는 더 낮을 것 → 맞음: 펀치 단위 {f2(_dig(df, 'event', 'accuracy'))} "
+         f"(테스트 {f2(_dig(tf, 'event', 'accuracy'))}). 이어 친 잽이 1초 창 안에서 묻힘", {"bullet": True, "size": 11}),
+    ]
+    text(sl, LEFT, CONTENT_TOP, 460, 400, msg, size=11, spacing=3)
+    image(sl, root / f"results/{F}/test_final/confusion_window.png", 520, CONTENT_TOP - 2, h=230)
+    rows = [["R1 클립", "정답", "맞힘"]] + [[c, hit(c)[1], hit(c)[0]] for c in ["jab", "cross", "hook", "uppercut"] if c in pv]
+    table(sl, rows, 520, 350, 400, col_w=[2, 1, 1], size=10, row_h=22, align=["l", "r", "r"])
+    text(sl, 520, 462, 400, 50, "놓친 펀치는 거의 모두 guard 로 예측 (펀치끼리 헷갈린 것은 cross→hook 1창뿐). "
+         "틀린 종류보다 '펀치가 있는지'를 못 잡는 것이 테스트의 주된 실패", size=10, color=MUTED)
 
 
-def s_fix(deck, S):
+def s_fix(deck, S, root):
     sl = deck.slide(SEC3, "시간이 더 있다면: 실패 원인별 해결 방안")
     rows = [["실패 원인", "근거", "해결 방안"]] + S.get("fix_rows", [])
-    table(sl, rows, LEFT, CONTENT_TOP + 4, WIDTH, col_w=[2, 3, 4], size=11, row_h=52, bold_first_col=True)
+    T = load_test(root)
+    hl = ()
+    if T is not None:
+        after_exam(sl)
+        pv = {r["class"]: r for r in T["per_video"]}
+        hit = lambda c: f"{round(float(pv[c]['event_acc']) * int(pv[c]['n_events_true']))}/{pv[c]['n_events_true']}"  # noqa: E731
+        dv = T["demo_video"][0]
+        dpc = _dig(T[T["final"]]["demo"], "event", "per_class") or {}
+        dhit = lambda c: f"{round((_dig(dpc, c, 'recall') or 0) * int(dv['true_' + c]))}/{dv['true_' + c]}"  # noqa: E731
+        rows.append(["(평가 이후) 정면에서 jab·cross 를 guard 로 놓침",
+                     f"맞힌 펀치: 테스트 jab {hit('jab')}, cross {hit('cross')} / 데모 jab {dhit('jab')}, cross {dhit('cross')}",
+                     "앞뒤(깊이) 방향 손목 속도·팔 길이 변화 특징 추가, 정면 학습 영상 늘리기, 펀치 피크 중심 창으로 분류"])
+        hl = (len(rows) - 1,)
+    table(sl, rows, LEFT, CONTENT_TOP + 4, WIDTH, col_w=[2, 3, 4], size=11, row_h=52 if T is None else 46,
+          bold_first_col=True, highlight_rows=hl)
 
 
 def s_vis(deck, S, root):
@@ -252,12 +320,31 @@ def s_vis(deck, S, root):
         ("프레임별 라벨로 바꾼 이유", {"bold": True, "color": BLUE, "size": 13}),
         ("원본 p4 는 영상 하나에 라벨 하나. 섀도복싱은 한 영상 안에 가드와 여러 펀치가 번갈아 나와서 stride 3 프레임 창 + 이동평균으로 프레임마다 라벨을 낸다", {"size": 12}),
     ])
-    todo(sl, 530, CONTENT_TOP + 4, 390, 190, "데모 오버레이 캡처 2장\n(맞은 장면 1 + 틀린 장면 1, 빨간 테두리)")
-    todo(sl, 530, 320, 390, 180, "데모 타임라인 그림\nresults/<final>/predict_final/combo_demo_timeline.png")
+    T = load_test(root)
+    fig = root / "report/figures"
+    if T is None or not (fig / "demo_ok.png").exists():
+        todo(sl, 530, CONTENT_TOP + 4, 390, 190, "데모 오버레이 캡처 2장\n(맞은 장면 1 + 틀린 장면 1, 빨간 테두리)")
+        todo(sl, 530, 320, 390, 180, "데모 타임라인 그림\nresults/<final>/predict_final/combo_demo_timeline.png")
+        return
+    after_exam(sl)
+    F = T["final"]
+    dv = T["demo_video"][0]
+    text(sl, 520, CONTENT_TOP - 6, 400, 18, f"R5 데모 타임라인 ({F}): 위 정답 · 가운데 예측 · 아래 확률, 빨강 = 틀림",
+         size=10, bold=True, color=BLUE)
+    image(sl, root / f"results/{F}/predict_final/combo_demo_timeline.png", 520, CONTENT_TOP + 12, w=400)
+    image(sl, fig / "demo_ok.png", 520, 286, w=196)
+    image(sl, fig / "demo_fail.png", 724, 286, w=196)
+    text(sl, 520, 428, 400, 84, [
+        (f"데모 영상: {float(dv['frame_acc']):.2f} 프레임 정확도, 펀치 정답 jab {dv['true_jab']} · cross {dv['true_cross']} · "
+         f"hook {dv['true_hook']} · uppercut {dv['true_uppercut']} 중 예측 {dv['pred_jab']} · {dv['pred_cross']} · "
+         f"{dv['pred_hook']} · {dv['pred_uppercut']}", {"size": 10}),
+        ("영상 캡처 대신 키포인트 뼈대로 그림 (위 정면, 아래 위에서 본 모습). 오버레이 영상(얼굴 흐림, 소리 없음)은 따로 제출, 저장소에는 올리지 않음",
+         {"size": 9, "color": MUTED}),
+    ])
 
 
 # ---------------------------------------------------------------------------
-def s_repro(deck, S):
+def s_repro(deck, S, root):
     sl = deck.slide(SEC4, "재현성: README 만 보고 p1_2 부터 다시 실행")
     text(sl, LEFT, CONTENT_TOP, 430, 120, [
         ("GitHub 레포", {"bold": True, "color": BLUE, "size": 14}),
@@ -285,7 +372,7 @@ def s_repro(deck, S):
             ["1  Python 버전 + 설치", "README 1절"],
             ["2  학습 명령", "README 3절 (베이스라인 E0, 최종 모델)"],
             ["3  데모 실행", "README 4절 (run_test_demo.py, p4 --gt)"],
-            ["4  결과 요약", "README 5절 (실험 표, 테스트는 촬영 후)"]]
+            ["4  결과 요약", "README 5절 (실험 표 + 테스트·데모 결과)" if load_test(root) else "README 5절 (실험 표, 테스트는 촬영 후)"]]
     table(sl, rows, LEFT, 250, 430, col_w=[1.6, 2.4], size=11, row_h=28)
     text(sl, 490, 400, 430, 115, [
         ("재현 확인 (실험 중 찾은 버그)", {"bold": True, "color": BLUE, "size": 13}),
@@ -304,12 +391,12 @@ def build(deck, S, root):
     s_exp_table(deck, S, st["table2"], "2/2")
     s_exp_chart(deck, S)
     s_problem_shrank(deck, S)
-    s_final_vs_base(deck, S)
+    s_final_vs_base(deck, S, root)
     s_model(deck, S)
     s_confusion(deck, S, root)
     s_where(deck, S, root)
     s_rewatch(deck, S, root)
-    s_other_conditions(deck, S)
-    s_fix(deck, S)
+    s_other_conditions(deck, S, root)
+    s_fix(deck, S, root)
     s_vis(deck, S, root)
-    s_repro(deck, S)
+    s_repro(deck, S, root)

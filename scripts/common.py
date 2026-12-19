@@ -58,6 +58,48 @@ CLASS_COLORS = {
 
 
 # ---------------------------------------------------------------------------
+# 얼굴 흐림 (테스트·데모 영상을 보여 줄 때만. 키포인트 추출·학습 입력에는 쓰지 않음)
+# ---------------------------------------------------------------------------
+FACE_IDS = list(range(11))   # MediaPipe Pose 0~10: 코·눈·귀·입
+
+
+def face_box(pts):
+    """pts: (33, 2) 이미지 픽셀 좌표 → 얼굴을 덮는 정사각형 (x0, y0, x1, y1). 못 구하면 None.
+    측면에서는 얼굴 점이 한쪽으로 몰려 폭이 작으므로, 코~어깨 중심 높이로 머리 크기를 함께 어림한다."""
+    pts = np.asarray(pts, float)
+    face = pts[FACE_IDS]
+    if not np.isfinite(face).all():
+        return None
+    cx, cy = face[:, 0].mean(), face[:, 1].mean()
+    span = max(np.ptp(face[:, 0]), np.ptp(face[:, 1]))
+    size = 1.9 * span
+    sh = pts[[L_SHOULDER, R_SHOULDER]]
+    if np.isfinite(sh).all():
+        size = max(size, 1.1 * abs(sh[:, 1].mean() - pts[NOSE, 1]), 0.45 * np.linalg.norm(sh[0] - sh[1]))
+    size = max(size, 20.0)
+    cy -= 0.12 * size   # 눈·코보다 머리 윗부분이 더 큼
+    return cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2
+
+
+def blur_face(frame, box):
+    """frame 안의 box 를 모자이크 + 흐림으로 가린다 (제자리 수정)."""
+    import cv2
+    if box is None:
+        return frame
+    h, w = frame.shape[:2]
+    x0, y0, x1, y1 = (int(round(v)) for v in box)
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(w, x1), min(h, y1)
+    if x1 - x0 < 2 or y1 - y0 < 2:
+        return frame
+    roi = frame[y0:y1, x0:x1]
+    small = cv2.resize(roi, (8, 8), interpolation=cv2.INTER_LINEAR)
+    roi = cv2.resize(small, (x1 - x0, y1 - y0), interpolation=cv2.INTER_NEAREST)
+    k = max(3, ((x1 - x0) // 4) | 1)
+    frame[y0:y1, x0:x1] = cv2.GaussianBlur(roi, (k, k), 0)
+    return frame
+
+
+# ---------------------------------------------------------------------------
 # 경로
 # ---------------------------------------------------------------------------
 def get_paths(data_dir="data"):

@@ -324,5 +324,35 @@ def todo(sl, x, y, w, h, msg):
                 fill=PLACEHOLDER_FILL, line=RGBColor(0xE0, 0xB8, 0x4A), anchor="m", align="c", margin=8)
 
 
+AFTER_EXAM = RGBColor(0x9A, 0x6B, 0x00)
+
+
+def after_exam(sl, x=700, y=26, w=180):
+    """서술형 평가 뒤에 바꾸거나 더한 슬라이드 표시 (오른쪽 위 쪽 번호 옆)."""
+    return text(sl, x, y, w, 18, "평가 이후 변경 사항 (12/19 촬영)", size=9, bold=True, color=AFTER_EXAM,
+                fill=PLACEHOLDER_FILL, line=RGBColor(0xE0, 0xB8, 0x4A), align="c", anchor="m", margin=2)
+
+
+def load_test(root):
+    """테스트·데모 결과 (tools/run_test_demo.py eval 이 만든 파일)를 읽는다. 없으면 None."""
+    import csv
+    import json
+    final = (root / "results/final_model.txt").read_text(encoding="utf-8").split()[0]
+    out = {"final": final}
+    for exp in (final, "E0"):
+        t = root / f"results/{exp}/test_final/test_metrics.json"
+        d = root / f"results/{exp}/predict_final/test_metrics.json"
+        if not t.exists():
+            return None
+        out[exp] = {"test": json.loads(t.read_text(encoding="utf-8")),
+                    "demo": json.loads(d.read_text(encoding="utf-8")) if d.exists() else None}
+    out["per_video"] = list(csv.DictReader(open(root / f"results/{final}/test_final/per_video.csv", encoding="utf-8")))
+    out["demo_video"] = list(csv.DictReader(open(root / f"results/{final}/predict_final/per_video.csv", encoding="utf-8")))
+    det = {r["video_id"]: r for r in csv.DictReader(open(root / "data/raw_keypoints/detection_report.csv",
+                                                         encoding="utf-8-sig"))}
+    out["det"] = det
+    return out
+
+
 def notes(sl, s):
     sl.notes_slide.notes_text_frame.text = s

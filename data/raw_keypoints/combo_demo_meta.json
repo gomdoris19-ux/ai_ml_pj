@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 1080,
+  "height": 1920,
+  "n_frames": 1929,
+  "n_frames_reported": 1929,
+  "n_detected": 1887,
+  "detection_rate": 0.9782270606531882,
+  "duration_s": 64.3,
+  "t_start": null,
+  "t_end": null,
+  "video_id": "combo_demo",
+  "video_path": "videos\\R5_demo.mp4",
+  "url": "",
+  "stream": null,
+  "source_row": {
+    "video_id": "combo_demo",
+    "file": "videos/R5_demo.mp4",
+    "url": "",
+    "class": "combo",
+    "person": "me",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "home",
+    "date": "2026-12-19",
+    "split": "demo",
+    "t_start": "",
+    "t_end": "",
+    "note": "순서표대로"
+  }
+}

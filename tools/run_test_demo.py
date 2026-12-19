@@ -194,7 +194,7 @@ def evaluate(args, paths):
         d = None
         if has_demo:
             run([PY, "scripts/p4_predict.py", "--data", args.data, "--exp", exp, "--final", "--ids", args.demo_id,
-                 "--gt", str(paths["annotations"] / f"{args.demo_id}.csv")])
+                 "--gt", str(paths["annotations"] / f"{args.demo_id}.csv"), "--blur-face"])
             d = json.loads((paths["results"] / exp / "predict_final" / "test_metrics.json").read_text(encoding="utf-8"))
         summary.append((exp, t, d))
 

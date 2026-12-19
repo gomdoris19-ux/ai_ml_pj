@@ -102,11 +102,15 @@ def main():
     a.add_argument("--n", type=int, default=6)
     a.add_argument("--title", default="")
     a.add_argument("--out")
+    a.add_argument("--proc", help="p1_2 결과 폴더 이름 (기본 interp_resample_scale_mirror_yaw)")
     b = sub.add_parser("failures")
     b.add_argument("exp")
     b.add_argument("--k", type=int, default=6)
     x = ap.parse_args()
     if x.cmd == "strip":
+        if x.proc:
+            global PROC
+            PROC = ROOT / "data/processed" / x.proc
         strip(x.vid, x.t0, x.t1, x.n, x.title, x.out)
     else:
         failures(x.exp, x.k)

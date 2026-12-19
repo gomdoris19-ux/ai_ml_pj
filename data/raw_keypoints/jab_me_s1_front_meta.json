@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 1080,
+  "height": 1920,
+  "n_frames": 772,
+  "n_frames_reported": 4434,
+  "n_detected": 772,
+  "detection_rate": 1.0,
+  "duration_s": 25.733333333333334,
+  "t_start": 4.5,
+  "t_end": 30.2,
+  "video_id": "jab_me_s1_front",
+  "video_path": "videos\\R1_s1_home_front.mp4",
+  "url": "",
+  "stream": null,
+  "source_row": {
+    "video_id": "jab_me_s1_front",
+    "file": "videos/R1_s1_home_front.mp4",
+    "url": "",
+    "class": "jab",
+    "person": "me",
+    "stance": "orthodox",
+    "view": "front",
+    "place": "home",
+    "date": "2026-12-19",
+    "split": "test",
+    "t_start": "4.5",
+    "t_end": "30.2",
+    "note": "세션1 15번+잽잽2"
+  }
+}
