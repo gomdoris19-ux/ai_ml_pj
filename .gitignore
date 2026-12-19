@@ -41,3 +41,6 @@ checkpoints/seeds/
 
 # 개인 시험 공부 자료 (저장소에 올리지 않음)
 docs/서술형_시험_대비.*
+
+# 과제 보고서 템플릿 (수업 자료라 올리지 않음. 없으면 build_report.py 가 빈 슬라이드로 만든다)
+report/template/

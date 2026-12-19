@@ -1,4 +1,5 @@
-"""기술 보고서 초안 만들기: report/stats.json + 그림 → report/Final_Report_draft.pptx (템플릿 없이 자체 디자인)
+"""기술 보고서 만들기: report/stats.json + 그림 → report/Final_Report_draft.pptx
+(과제 템플릿 report/template/Final_Project_Report_Template.pptx 위에 만듦. 템플릿은 git 에 없으며, 없으면 빈 슬라이드로 만든다)
 
   (python-pptx 가 있는 python) report/build_report.py
 
@@ -16,6 +17,7 @@ from pptx_helpers import (Deck, text, box, arrow, image, table, bar_chart, todo,
                           BLUE, ACCENT, INK, SOFT, TEXT, MUTED, LIGHT, WARN, GOOD, GREY_BG, WHITE, LEFT, WIDTH,
                           CONTENT_TOP)
 from pptx.dml.color import RGBColor  # noqa: E402
+from pptx.util import Pt  # noqa: E402
 
 OUT = HERE / "Final_Report_draft.pptx"
 S = json.load(open(HERE / "stats.json", encoding="utf-8"))
@@ -41,6 +43,20 @@ def f2(x):
 # ============================================================================
 def cover(deck):
     s = deck.cover
+    if deck.tpl:   # 템플릿 표지('Final Project / 기술 보고서 Technical Report') 아래에 주제·이름
+        light = RGBColor(0xD6, 0xE6, 0xF5)
+        text(s, 53, 330, 760, 44, "카메라 한 대로 섀도복싱 펀치 분류", size=28, bold=True, color=WHITE, margin=0)
+        text(s, 53, 378, 760, 44, [("MediaPipe 3D 키포인트 시퀀스 → 1D-CNN 으로 가드 · 잽 · 크로스 · 훅 · 어퍼컷 다섯 동작을 구분하고,", {}),
+                                   ("처음 보는 사람에 대해 얼마나 맞히는지 · 어디서 틀리는지를 분석", {})],
+             size=13, color=light, margin=0, spacing=2)
+        fin, base = E.get(FINAL, {}), E.get("E0", {})
+        if fin.get("cv_f1") is not None and base.get("cv_f1") is not None:
+            text(s, 53, 432, 760, 22, [[("CV macro-F1 (사람 단위 5-fold)   ", {"color": light}),
+                                        (f"베이스라인 MLP {base['cv_f1']:.3f} → 최종 1D-CNN ", {"color": light}),
+                                        (f"{fin['cv_f1']:.3f}", {"bold": True, "color": WHITE})]], size=12, margin=0)
+        text(s, 53, 478, 760, 26, [[("20195340  김민", {"bold": True, "color": WHITE}),
+                                    ("    중앙대학교 · 인공지능과 머신러닝", {"color": light})]], size=15, margin=0)
+        return
     fill_bg(s, INK)
     text(s, 60, 70, 600, 24, [[("FINAL PROJECT", {"bold": True, "color": ACCENT}),
                                 ("   인공지능과 머신러닝 · 기술 보고서", {"color": RGBColor(0xC9, 0xD1, 0xDE)})]], size=13, margin=0)
@@ -79,12 +95,35 @@ SECTIONS = [("01", "데이터셋", "Dataset", "문제와 라벨 · 데이터 획
 
 def contents(deck):
     s = deck.contents
-    text(s, LEFT, 24, 700, 22, [[("CONTENTS", {"bold": True, "color": ACCENT})]], size=11, margin=0)
-    text(s, LEFT, 44, 820, 44, "구성", size=24, bold=True, color=INK, margin=0, anchor="m")
-    circle(s, 888, 24, 32, INK, "2", size=11)
     pages = {}
     for sec, sl in zip(deck._sections, deck._new):
         pages.setdefault(sec, []).append(deck.page(sl))
+    if deck.tpl:   # 템플릿 구성 슬라이드: 절 목록은 그대로, 맨 아래 안내 문구를 쪽 번호로 바꿈
+        boxes = sorted([sh for sh in s.shapes if sh.has_text_frame and sh.top.pt > 100], key=lambda sh: sh.top)
+        note = boxes[-1]
+        rng = lambda pg: (f"{pg[0]}–{pg[-1]}쪽" if len(pg) > 1 else f"{pg[0]}쪽") if pg else ""  # noqa: E731
+        tf = note.text_frame
+        for p in list(tf.paragraphs):
+            p._p.getparent().remove(p._p)
+        line = [(f"{num} {ko} {rng(pages.get(num, []))}", {"bold": True, "color": ACCENT}) for num, ko, _, _ in SECTIONS]
+        para = tf._txBody.add_p()
+        from pptx.text.text import _Paragraph
+        p1 = _Paragraph(para, tf)
+        for i, (t, o) in enumerate(line):
+            r = p1.add_run()
+            r.text = ("    " if i else "") + t
+            r.font.size = Pt(12.5)
+            r.font.bold = True
+            r.font.color.rgb = ACCENT
+        p2 = _Paragraph(tf._txBody.add_p(), tf)
+        r = p2.add_run()
+        r.text = "코드 · 모델 · 키포인트 · 결과: https://github.com/gomdoris19-ux/ai_ml_pj"
+        r.font.size = Pt(12)
+        r.font.color.rgb = TEXT
+        return
+    text(s, LEFT, 24, 700, 22, [[("CONTENTS", {"bold": True, "color": ACCENT})]], size=11, margin=0)
+    text(s, LEFT, 44, 820, 44, "구성", size=24, bold=True, color=INK, margin=0, anchor="m")
+    circle(s, 888, 24, 32, INK, "2", size=11)
     w, gap = 205, 20
     for i, (num, ko, en, items) in enumerate(SECTIONS):
         x = LEFT + i * (w + gap)
@@ -100,6 +139,8 @@ def contents(deck):
 
 
 def thanks(deck, s):
+    if deck.tpl:   # 템플릿 감사 슬라이드 그대로
+        return
     fill_bg(s, INK)
     text(s, 60, 190, 600, 70, "감사합니다", size=44, bold=True, color=WHITE, margin=0)
     text(s, 60, 262, 600, 30, "Thank you", size=18, color=ACCENT, bold=True, margin=0)

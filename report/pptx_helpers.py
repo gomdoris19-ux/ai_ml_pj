@@ -1,8 +1,12 @@
-"""보고서 슬라이드를 만드는 도구 (python-pptx). 템플릿 없이 빈 16:9 (960×540pt) 에서 시작한다.
+"""보고서 슬라이드를 만드는 도구 (python-pptx). 과제 템플릿(report/template/, git 제외) 위에 만든다 (16:9, 960×540pt).
 
-디자인: 흰 바탕 + 짙은 남색(INK) 제목·표 머리글 + 주황(ACCENT) 강조. 글꼴은 맑은 고딕 (테마 글꼴로 지정).
-머리글: 왼쪽 위 '번호 · 절 이름', 그 아래 제목, 오른쪽 위 원 안의 쪽 번호. 내용은 y=112pt 부터.
+디자인: 템플릿의 표지·구성·감사 슬라이드와 내용 레이아웃(왼쪽 위 파란 사각형, 오른쪽 위 로고·쪽 번호, 파란 머리글 두 줄).
+내용은 흰 바탕 + 짙은 남색(INK) 표 머리글 + 템플릿 파랑(ACCENT) 강조, 맑은 고딕. 내용은 y=112pt 부터.
+템플릿이 없으면 빈 16:9 에 같은 순서로 만든다.
 """
+import copy
+from pathlib import Path
+
 from pptx import Presentation
 from pptx.util import Pt, Emu
 from pptx.dml.color import RGBColor
@@ -11,13 +15,13 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION
 
-INK = RGBColor(0x1F, 0x2A, 0x44)       # 제목·표 머리글·표지 바탕
-ACCENT = RGBColor(0xD9, 0x54, 0x1E)    # 강조 (소제목, 최종 모델)
+INK = RGBColor(0x1F, 0x2A, 0x44)       # 표 머리글
+ACCENT = RGBColor(0x00, 0x6C, 0xB8)    # 강조 (소제목, 최종 모델) = 과제 템플릿의 파랑
 BLUE = ACCENT                          # 이전 이름 (다른 파일 호환)
-SOFT = RGBColor(0xF4, 0xBE, 0x9E)      # 강조의 옅은 색 (다른 실험 막대)
+SOFT = RGBColor(0x9D, 0xC3, 0xE6)      # 강조의 옅은 색 (다른 실험 막대)
 TEXT = RGBColor(0x37, 0x3F, 0x4C)
 MUTED = RGBColor(0x7B, 0x87, 0x94)
-LIGHT = RGBColor(0xFD, 0xEF, 0xE7)     # 옅은 주황 (카드·강조 행)
+LIGHT = RGBColor(0xE8, 0xF1, 0xF9)     # 옅은 파랑 (카드·강조 행, 템플릿 카드 색)
 WARN = RGBColor(0xC0, 0x39, 0x2B)      # 문제·실패 강조
 GOOD = RGBColor(0x1E, 0x84, 0x49)      # 개선 강조
 GREY_BG = RGBColor(0xF3, 0xF4, 0xF6)
@@ -43,10 +47,43 @@ def _set_theme_font(prs, face):
     theme._blob = xml.encode("utf-8")
 
 
-class Deck:
-    """표지 · 구성 · 내용 슬라이드들 · 감사 순서. slide() 로 내용 슬라이드를 더한다."""
+TEMPLATE = Path(__file__).resolve().parent / "template" / "Final_Project_Report_Template.pptx"
+TPL_BLUE = RGBColor(0x00, 0x6C, 0xB8)    # 템플릿 머리글 색
 
-    def __init__(self):
+
+def _title_size(s, width, sizes=(24, 22, 20, 18)):
+    """제목이 한 줄에 들어가는 가장 큰 글자 크기 (한글 1em, 그 밖 0.55em 로 어림)."""
+    em = sum(1.0 if ord(ch) > 0x2E80 else 0.55 for ch in s)
+    for z in sizes:
+        if em * z <= width:
+            return z
+    return sizes[-1]
+
+
+class Deck:
+    """표지 · 구성 · 내용 슬라이드들 · 감사 순서. slide() 로 내용 슬라이드를 더한다.
+
+    과제 템플릿(report/template/)이 있으면 그 표지·구성·감사 슬라이드와 내용 레이아웃(파란 사각형·로고·쪽 번호)을 쓰고,
+    없으면 빈 16:9 에서 같은 순서로 만든다.
+    """
+
+    def __init__(self, template=TEMPLATE):
+        self.tpl = Path(template).exists() if template else False
+        self._new = []
+        self._sections = []          # 내용 슬라이드마다 절 번호
+        if self.tpl:
+            self.prs = Presentation(str(template))
+            _set_theme_font(self.prs, FONT)
+            slides = list(self.prs.slides)
+            self.cover, self.contents, self.thanks_slide = slides[0], slides[1], slides[-1]
+            self._layout = next(l for l in self.prs.slide_layouts if l.name == "1_slide_CAU_empty")
+            self._hdr = [copy.deepcopy(sh._element) for sh in slides[2].shapes]   # 쪽 번호 + 머리글 두 줄
+            for s in slides[2:-1]:                                                # 절 안내 슬라이드 4장은 지움
+                _drop_slide(self.prs, s)
+            # 새 슬라이드 파일 이름(slideN.xml)이 남은 감사 슬라이드와 겹치지 않게 임시 이름으로 (finish 에서 다시 매김)
+            from pptx.opc.packuri import PackURI
+            self.thanks_slide.part.partname = PackURI("/ppt/slides/slide999.xml")
+            return
         self.prs = Presentation()
         self.prs.slide_width = Pt(SLIDE_W)
         self.prs.slide_height = Pt(SLIDE_H)
@@ -54,8 +91,7 @@ class Deck:
         self._blank = self.prs.slide_layouts[6]
         self.cover = self._add()
         self.contents = self._add()
-        self._new = []
-        self._sections = []          # 내용 슬라이드마다 절 번호
+        self.thanks_slide = None
 
     def _add(self):
         return self.prs.slides.add_slide(self._blank)
@@ -66,24 +102,71 @@ class Deck:
     # ---- 내용 슬라이드 ----
     def slide(self, section, title):
         """section = '01  데이터셋  Dataset' (두 칸 띄어쓰기로 번호·한글·영문)."""
-        sl = self._add()
         num, ko, en = (section.split("  ") + ["", ""])[:3]
-        text(sl, LEFT, 24, 700, 22, [[(num, {"bold": True, "color": ACCENT}), ("   " + ko, {"bold": True, "color": INK}),
-                                      ("   " + en, {"color": MUTED})]], size=11, margin=0)
-        text(sl, LEFT, 44, 820, 44, title, size=24, bold=True, color=INK, margin=0, anchor="m", name="Title")
-        pg = self.page(sl)
-        c = sl.shapes.add_shape(MSO_SHAPE.OVAL, Pt(888), Pt(24), Pt(32), Pt(32))
-        _plain(c, INK)
-        _shape_text(c, f"{pg}", 11, WHITE, bold=True)
+        if self.tpl:
+            sl = self.prs.slides.add_slide(self._layout)
+            for ph in list(sl.placeholders):
+                ph._element.getparent().remove(ph._element)
+            for el in self._hdr:
+                sl.shapes._spTree.append(copy.deepcopy(el))
+            boxes = [sh for sh in sl.shapes if sh.has_text_frame and not sh.is_placeholder]
+            small, big = sorted(boxes, key=lambda s: s.top)[:2]
+            small.width = Pt(600)
+            _set_text(small, f"Final Project · Report   {num}  {ko}  {en}")
+            big.width = Pt(720)
+            big.name = "Title"
+            _set_text(big, title, size=_title_size(title, 700), bold=True)
+            # 템플릿 순서(… 감사)를 지키려고 감사 슬라이드를 맨 뒤로
+            lst = self.prs.slides._sldIdLst
+            ids = list(lst)
+            last = [i for i in ids if self.prs.slides.part.related_part(i.rId) is self.thanks_slide.part][0]
+            lst.remove(last)
+            lst.append(last)
+        else:
+            sl = self._add()
+            text(sl, LEFT, 24, 700, 22, [[(num, {"bold": True, "color": ACCENT}), ("   " + ko, {"bold": True, "color": INK}),
+                                          ("   " + en, {"color": MUTED})]], size=11, margin=0)
+            text(sl, LEFT, 44, 820, 44, title, size=24, bold=True, color=INK, margin=0, anchor="m", name="Title")
+            c = sl.shapes.add_shape(MSO_SHAPE.OVAL, Pt(888), Pt(24), Pt(32), Pt(32))
+            _plain(c, INK)
+            _shape_text(c, f"{self.page(sl)}", 11, WHITE, bold=True)
         self._new.append(sl)
         self._sections.append(num)
         return sl
 
     def finish(self, out, thanks=None):
-        sl = self._add()
+        sl = self.thanks_slide if self.tpl else self._add()
         if thanks:
             thanks(self, sl)
+        if self.tpl:
+            self.prs.part.rename_slide_parts([sid.rId for sid in self.prs.slides._sldIdLst])
         self.prs.save(out)
+
+
+def _drop_slide(prs, slide):
+    lst = prs.slides._sldIdLst
+    for sid in list(lst):
+        if prs.slides.part.related_part(sid.rId) is slide.part:
+            prs.part.drop_rel(sid.rId)
+            lst.remove(sid)
+            return
+
+
+def _set_text(shp, s, size=None, bold=None):
+    """글상자의 첫 run 서식을 살려 글자만 바꾼다."""
+    tf = shp.text_frame
+    p = tf.paragraphs[0]
+    runs = p.runs
+    for r in runs[1:]:
+        r._r.getparent().remove(r._r)
+    for extra in tf.paragraphs[1:]:
+        extra._p.getparent().remove(extra._p)
+    r = runs[0] if runs else p.add_run()
+    r.text = s
+    if size:
+        r.font.size = Pt(size)
+    if bold is not None:
+        r.font.bold = bold
 
 
 def _plain(shp, fill):
@@ -327,9 +410,9 @@ def todo(sl, x, y, w, h, msg):
 AFTER_EXAM = RGBColor(0x9A, 0x6B, 0x00)
 
 
-def after_exam(sl, x=700, y=26, w=180):
-    """서술형 평가 뒤에 바꾸거나 더한 슬라이드 표시 (오른쪽 위 쪽 번호 옆)."""
-    return text(sl, x, y, w, 18, "평가 이후 변경 사항 (12/19 촬영)", size=9, bold=True, color=AFTER_EXAM,
+def after_exam(sl, x=720, y=90, w=200):
+    """서술형 평가 뒤에 바꾸거나 더한 슬라이드 표시 (제목 오른쪽 아래, 내용 위)."""
+    return text(sl, x, y, w, 17, "평가 이후 변경 사항 (12/19 촬영)", size=9, bold=True, color=AFTER_EXAM,
                 fill=PLACEHOLDER_FILL, line=RGBColor(0xE0, 0xB8, 0x4A), align="c", anchor="m", margin=2)
 
 

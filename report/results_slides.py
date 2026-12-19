@@ -94,7 +94,7 @@ def s_exp_table(deck, S, names, part):
     table(sl, rows, LEFT, CONTENT_TOP + 2, WIDTH, col_w=[0.55, 3.1, 2.0, 1.15, 3.4], size=10, row_h=rh,
           bold_first_col=True, highlight_rows=hl, cell_colors=colors, align=["c", "l", "l", "c", "l"])
     text(sl, LEFT, 498, WIDTH, 24,
-         "CV macro-F1 = 5-fold 평균 ± 표준편차. 초록/빨강 = 비교 기준 실험보다 0.01 넘게 오름/내림. 주황 줄 = 최종 모델",
+         "CV macro-F1 = 5-fold 평균 ± 표준편차. 초록/빨강 = 비교 기준 실험보다 0.01 넘게 오름/내림. 파란 줄 = 최종 모델",
          size=10, color=MUTED)
 
 

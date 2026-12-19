@@ -182,7 +182,8 @@ tools/     screen_candidates.py  YouTube 후보 영상에서 쓸 구간 자동 �
 data/      sources.csv  raw_keypoints/  annotations/   (videos/, processed/, dataset/ 는 올리지 않음)
 results/   experiments.csv  <exp>/...
 checkpoints/  <exp>.pth  <exp>_final.pth (최종 모델 E12, 베이스라인 E0)
-report/    보고서 만들기 (make_stats.py → build_report.py), Final_Report_draft.pptx
+report/    보고서 만들기 (make_stats.py → build_report.py), Final_Report_draft.pptx / .pdf
+           (과제 보고서 템플릿을 report/template/ 에 두면 그 위에 만든다. 템플릿은 수업 자료라 git 제외)
 docs/      진행기록.md (실험·결정 기록)
 ```
 
