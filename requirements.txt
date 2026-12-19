@@ -1,12 +1,13 @@
 # Python 3.10 (mediapipe 0.10.21 does not support 3.13+)
+# 버전은 GitHub 에서 새로 받아 결과가 저장소와 똑같이 재현된 환경(2026-12-19, Windows, CPU)의 것으로 고정
 mediapipe==0.10.21
-numpy<2
-scipy
-matplotlib
-torch
-opencv-contrib-python<4.12
+numpy==1.26.4
+scipy==1.15.3
+matplotlib==3.10.9
+torch==2.14.1
+opencv-contrib-python==4.11.0.86
 pytubefix==11.3.0
 # 원본 베이스라인 코드가 import 하는데 빠져 있던 패키지
-pandas
-tqdm
-viser
+pandas==2.3.3
+tqdm==4.70.2
+viser==1.1.1
