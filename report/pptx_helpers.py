@@ -1,8 +1,8 @@
 """보고서 슬라이드를 만드는 도구 (python-pptx). 과제 템플릿(report/template/, git 제외) 위에 만든다 (16:9, 960×540pt).
 
 디자인: 템플릿의 표지·구성·감사 슬라이드와 내용 레이아웃(왼쪽 위 파란 사각형, 오른쪽 위 로고·쪽 번호, 파란 머리글 두 줄).
-내용은 흰 바탕 + 짙은 남색(INK) 표 머리글 + 템플릿 파랑(ACCENT) 강조, 맑은 고딕. 내용은 y=112pt 부터.
-템플릿이 없으면 빈 16:9 에 같은 순서로 만든다.
+내용은 흰 바탕 + 짙은 남색(INK) 표 머리글 + 템플릿 파랑(ACCENT) 강조, 맑은 고딕. 내용은 y=112pt부터.
+템플릿이 없으면 빈 16:9에 같은 순서로 만든다.
 """
 import copy
 from pathlib import Path
@@ -37,7 +37,7 @@ WIDTH = RIGHT - LEFT
 
 
 def _set_theme_font(prs, face):
-    """테마의 제목·본문 글꼴(라틴·동아시아)을 face 로 → 표·차트·글상자 모두 같은 글꼴."""
+    """테마의 제목·본문 글꼴(라틴·동아시아)을 face로 → 표·차트·글상자 모두 같은 글꼴."""
     from pptx.opc.constants import RELATIONSHIP_TYPE as RT
     theme = prs.slide_master.part.part_related_by(RT.THEME)
     xml = theme.blob.decode("utf-8")
@@ -52,7 +52,7 @@ TPL_BLUE = RGBColor(0x00, 0x6C, 0xB8)    # 템플릿 머리글 색
 
 
 def _title_size(s, width, sizes=(24, 22, 20, 18)):
-    """제목이 한 줄에 들어가는 가장 큰 글자 크기 (한글 1em, 그 밖 0.55em 로 어림)."""
+    """제목이 한 줄에 들어가는 가장 큰 글자 크기 (한글 1em, 그 밖 0.55em로 어림)."""
     em = sum(1.0 if ord(ch) > 0x2E80 else 0.55 for ch in s)
     for z in sizes:
         if em * z <= width:
@@ -61,10 +61,10 @@ def _title_size(s, width, sizes=(24, 22, 20, 18)):
 
 
 class Deck:
-    """표지 · 구성 · 내용 슬라이드들 · 감사 순서. slide() 로 내용 슬라이드를 더한다.
+    """표지 · 구성 · 내용 슬라이드들 · 감사 순서. slide()로 내용 슬라이드를 더한다.
 
     과제 템플릿(report/template/)이 있으면 그 표지·구성·감사 슬라이드와 내용 레이아웃(파란 사각형·로고·쪽 번호)을 쓰고,
-    없으면 빈 16:9 에서 같은 순서로 만든다.
+    없으면 빈 16:9에서 같은 순서로 만든다.
     """
 
     def __init__(self, template=TEMPLATE):
@@ -80,7 +80,7 @@ class Deck:
             self._hdr = [copy.deepcopy(sh._element) for sh in slides[2].shapes]   # 쪽 번호 + 머리글 두 줄
             for s in slides[2:-1]:                                                # 절 안내 슬라이드 4장은 지움
                 _drop_slide(self.prs, s)
-            # 새 슬라이드 파일 이름(slideN.xml)이 남은 감사 슬라이드와 겹치지 않게 임시 이름으로 (finish 에서 다시 매김)
+            # 새 슬라이드 파일 이름(slideN.xml)이 남은 감사 슬라이드와 겹치지 않게 임시 이름으로 (finish에서 다시 매김)
             from pptx.opc.packuri import PackURI
             self.thanks_slide.part.partname = PackURI("/ppt/slides/slide999.xml")
             return
@@ -135,7 +135,7 @@ class Deck:
         return sl
 
     def finish(self, out, thanks=None):
-        """thanks=None 이면 감사 슬라이드 없이 끝낸다 (템플릿의 감사 슬라이드도 지움)."""
+        """thanks=None이면 감사 슬라이드 없이 끝낸다 (템플릿의 감사 슬라이드도 지움)."""
         if thanks is None:
             if self.tpl:
                 _drop_slide(self.prs, self.thanks_slide)
@@ -421,7 +421,7 @@ def after_exam(sl, x=720, y=90, w=200):
 
 
 def load_test(root):
-    """테스트·데모 결과 (tools/run_test_demo.py eval 이 만든 파일)를 읽는다. 없으면 None."""
+    """테스트·데모 결과 (tools/run_test_demo.py eval이 만든 파일)를 읽는다. 없으면 None."""
     import csv
     import json
     final = (root / "results/final_model.txt").read_text(encoding="utf-8").split()[0]

@@ -1,6 +1,6 @@
-"""보고서 02~04 절 (실험·분석·재현성). build_report.py 가 부른다.
+"""보고서 02~04 절 (실험·분석·재현성). build_report.py가 부른다.
 
-실험 이야기(진단·해석)는 results/experiments.csv 의 직접 쓴 열에서 읽는다 → 표와 문서가 같은 내용을 갖는다.
+실험 이야기(진단·해석)는 results/experiments.csv의 직접 쓴 열에서 읽는다 → 표와 문서가 같은 내용을 갖는다.
 """
 from pathlib import Path
 
@@ -43,7 +43,7 @@ def s_eval(deck, S):
     sl = deck.slide(SEC2, "평가 기준: 처음 보는 사람에 대한 macro-F1 (사람 단위 5-fold)")
     text(sl, LEFT, CONTENT_TOP, 430, 300, [
         ("무엇으로 비교하나", {"bold": True, "color": BLUE, "size": 15}),
-        ("사람 단위 5-fold: 한 사람의 모든 창은 한 fold 에만. 같은 사람이 학습·검증에 나뉘면 그 사람의 습관을 외워 점수가 부풀려진다", {"bullet": True}),
+        ("사람 단위 5-fold: 한 사람의 모든 창은 한 fold에만. 같은 사람이 학습·검증에 나뉘면 그 사람의 습관을 외워 점수가 부풀려진다", {"bullet": True}),
         ("macro-F1 (5클래스 평균): guard 창이 절반이라 정확도는 '전부 guard' 만으로도 높게 나온다. 펀치 클래스를 똑같이 본다", {"bullet": True}),
         ("모든 실험이 같은 fold(같은 사람 묶음)를 써서 fold 별로 짝지어 비교할 수 있다", {"bullet": True}),
         ("테스트(내 영상)는 최종 모델과 베이스라인에만 한 번 쓴다. 테스트로 고르면 테스트가 검증이 된다", {"bullet": True}),
@@ -60,8 +60,8 @@ def s_eval(deck, S):
               align=["c", "c", "c", "c"])
         text(sl, 500, CONTENT_TOP + 160, 420, 150, [
             ("평가 기준 수정 (실험 중 발견)", {"bold": True, "color": WARN, "size": 13}),
-            (f"처음 코드는 fold 마다 검증 점수가 가장 높은 epoch 를 골랐다 → 검증 사람을 보고 고른 셈. 최종 모델 기준 평균 {gap:+.2f} 낙관.", {"size": 12}),
-            ("→ CV 는 고정 30 epoch 의 마지막 모델로 채점. 최종 모델도 같은 epoch 수로 trainval 전체에서 다시 학습 (p3 --final)", {"size": 12}),
+            (f"처음 코드는 fold마다 검증 점수가 가장 높은 epoch를 골랐다 → 검증 사람을 보고 고른 셈. 최종 모델 기준 평균 {gap:+.2f} 낙관.", {"size": 12}),
+            ("→ CV는 고정 30 epoch의 마지막 모델로 채점. 최종 모델도 같은 epoch 수로 trainval 전체에서 다시 학습 (p3 --final)", {"size": 12}),
         ])
     text(sl, LEFT, 430, WIDTH, 60,
          "학습 설정은 원본 그대로: Adam, lr 0.001, batch 16, 30 epoch, CrossEntropy, seed 42. 바꾼 것은 실험 표에 하나씩만.",
@@ -101,11 +101,11 @@ def s_exp_table(deck, S, names, part):
 def s_exp_chart(deck, S):
     E, F = S["exps"], S["final"]
     names = [n for n in ORDER if n in E and E[n].get("cv_f1") is not None]
-    sl = deck.slide(SEC2, "결과: 실험별 CV macro-F1 과 fold 별 변화")
+    sl = deck.slide(SEC2, "결과: 실험별 CV macro-F1과 fold별 변화")
     pc = {i: (BLUE if n == F else (MUTED if n == "E0" else SOFT)) for i, n in enumerate(names)}
     bar_chart(sl, LEFT, CONTENT_TOP, 470, 300, names, [("CV macro-F1", [E[n]["cv_f1"] for n in names])],
               title="5-fold 평균 macro-F1", number_format="0.000", point_colors=pc, gap=40)
-    # fold 별 선 그래프
+    # fold별 선 그래프
     cd = CategoryChartData()
     cd.categories = names
     k = max(len(E[n].get("fold_f1") or []) for n in names)
@@ -114,7 +114,7 @@ def s_exp_chart(deck, S):
     gf = sl.shapes.add_chart(XL_CHART_TYPE.LINE_MARKERS, Pt(530), Pt(CONTENT_TOP), Pt(390), Pt(300), cd)
     ch = gf.chart
     ch.has_title = True
-    ch.chart_title.text_frame.text = "fold 별 macro-F1 (같은 사람 묶음)"
+    ch.chart_title.text_frame.text = "fold별 macro-F1 (같은 사람 묶음)"
     for p in ch.chart_title.text_frame.paragraphs:
         for r in p.runs:
             r.font.size = Pt(12)
@@ -192,9 +192,9 @@ def s_final_vs_base(deck, S, root):
             rows.append([f"데모 45° 펀치 단위 ({n_q}개, 콤비)", g(q0, "event", "accuracy"), g(qf, "event", "accuracy")])
         table(sl, rows, 540, 350, 380, col_w=[2.4, 0.8, 0.8], size=10, row_h=21, bold_first_col=True,
               highlight_rows=(1,), align=["l", "c", "c"])
-        text(sl, 540, 480, 380, 40, "모델은 CV 로만 골랐고 테스트는 고른 뒤 한 번 실행. 창 정확도는 guard 가 대부분이라 펀치 단위를 같이 본다",
+        text(sl, 540, 480, 380, 40, "모델은 CV로만 골랐고 테스트는 고른 뒤 한 번 실행. 창 정확도는 guard가 대부분이라 펀치 단위를 같이 본다",
              size=9, color=MUTED)
-    notes(sl, "E0 은 영상 라벨이라 guard 가 없는 4클래스다. 클래스 수가 달라 macro-F1 을 그대로 비교하면 E0 에 유리할 수 있어 펀치 클래스별 F1 도 함께 보였다.")
+    notes(sl, "E0은 영상 라벨이라 guard가 없는 4클래스다. 클래스 수가 달라 macro-F1을 그대로 비교하면 E0에 유리할 수 있어 펀치 클래스별 F1도 함께 보였다.")
 
 
 def s_model(deck, S):
@@ -286,18 +286,18 @@ def s_other_conditions(deck, S, root):
     msg = S.get("predict_msg", [])[:1] + [
         ("평가 전 예측 → 테스트로 확인 (R1 정면만 촬영)", {"bold": True, "color": BLUE, "size": 12}),
         (f"정면이 가장 잘 맞을 것 → 정면 창 정확도 {f2(_dig(tf, 'window', 'by_view', 'front', 'accuracy'))}. "
-         "측면·45°·southpaw 는 촬영하지 못해 k-fold 결과(0.71 / 0.57 / 0.52)로만 남음", {"bullet": True, "size": 11}),
-        (f"cross 가 약할 것 → 맞음: 창 recall {rec('cross')}, 펀치 {hit('cross')[0]}/{hit('cross')[1]}. "
-         f"jab 도 {hit('jab')[0]}/{hit('jab')[1]}: 정면에서는 팔이 카메라 쪽(깊이)으로 뻗어 2D 로 거의 안 보임", {"bullet": True, "size": 11}),
-        (f"hook 이 약할 것 → 틀림: 펀치 {hit('hook')[0]}/{hit('hook')[1]} (팔이 옆으로 움직여 정면에서 잘 보임)", {"bullet": True, "size": 11}),
+         "측면·45°·southpaw는 촬영하지 못해 k-fold 결과(0.71 / 0.57 / 0.52)로만 남음", {"bullet": True, "size": 11}),
+        (f"cross가 약할 것 → 맞음: 창 recall {rec('cross')}, 펀치 {hit('cross')[0]}/{hit('cross')[1]}. "
+         f"jab도 {hit('jab')[0]}/{hit('jab')[1]}: 정면에서는 팔이 카메라 쪽(깊이)으로 뻗어 2D로 거의 안 보임", {"bullet": True, "size": 11}),
+        (f"hook이 약할 것 → 틀림: 펀치 {hit('hook')[0]}/{hit('hook')[1]} (팔이 옆으로 움직여 정면에서 잘 보임)", {"bullet": True, "size": 11}),
         (f"집에서 검출률이 떨어질 것 → 틀림: 세로 전신 촬영으로 {det_min * 100:.0f}%", {"bullet": True, "size": 11}),
         (f"데모(콤비)는 더 낮을 것 → 맞음: 정면 펀치 단위 {f2(_dig(df, 'event', 'accuracy'))} "
          f"(테스트 {f2(_dig(tf, 'event', 'accuracy'))})", {"bullet": True, "size": 11}),
-        ("정면 jab 을 놓치는 게 각도 때문인지 확인 (45° 데모)", {"bold": True, "color": BLUE, "size": 12}),
+        ("정면 jab을 놓치는 게 각도 때문인지 확인 (45° 데모)", {"bold": True, "color": BLUE, "size": 12}),
         (f"손목이 가드에서 벗어난 거리(÷어깨 폭) 중앙값: 내 정면 jab {S.get('amp_front', '0.31~0.40')} vs 학습 YouTube 정면 "
          f"{S.get('amp_yt', '1.20')}. 같은 콤비를 45°로 찍으니 {S.get('amp_45', '0.99')} → jab {dh(qd, 'jab')}"
          f" (정면 {dh(dd, 'jab')}), 펀치 단위 {f2(_dig(qf, 'event', 'accuracy'))}", {"bullet": True, "size": 11}),
-        (f"대신 hook 은 {dh(qd, 'hook')} (정면 {dh(dd, 'hook')}) 로 떨어짐 = k-fold 에서도 45° hook recall 0.14. "
+        (f"대신 hook은 {dh(qd, 'hook')} (정면 {dh(dd, 'hook')})로 떨어짐 = k-fold에서도 45° hook recall 0.14. "
          "각도마다 잘 보이는 펀치가 다르다", {"bullet": True, "size": 11}),
     ]
     text(sl, LEFT, CONTENT_TOP - 4, 470, 420, msg, size=11, spacing=2)
@@ -305,8 +305,8 @@ def s_other_conditions(deck, S, root):
     rows = [["맞힌 펀치", "R1 테스트", "데모 정면", "데모 45°"]] + [
         [c, f"{hit(c)[0]}/{hit(c)[1]}", dh(dd, c), dh(qd, c)] for c in ["jab", "cross", "hook", "uppercut"] if c in pv]
     table(sl, rows, 520, 318, 400, col_w=[1.2, 1, 1, 1], size=10, row_h=22, align=["l", "r", "r", "r"])
-    text(sl, 520, 432, 400, 80, "테스트·정면 데모에서 놓친 펀치는 거의 모두 guard 로 예측 = '펀치가 있는지'를 못 잡음. "
-         "45° 에서는 펀치는 잡지만 hook 을 jab 으로 (손이 화면 옆으로 뻗어 보임). 모델은 그대로, 촬영 각도만 바꿈",
+    text(sl, 520, 432, 400, 80, "테스트·정면 데모에서 놓친 펀치는 거의 모두 guard로 예측 = '펀치가 있는지'를 못 잡음. "
+         "45°에서는 펀치는 잡지만 hook을 jab으로 (손이 화면 옆으로 뻗어 보임). 모델은 그대로, 촬영 각도만 바꿈",
          size=10, color=MUTED)
 
 
@@ -325,7 +325,7 @@ def s_fix(deck, S, root):
                 return "–"
             pc_ = _dig(T[T["final"]][key], "event", "per_class") or {}
             return f"{round((_dig(pc_, c, 'recall') or 0) * int(v['true_' + c]))}/{v['true_' + c]}"
-        rows.append(["(평가 이후) 정면에서는 팔을 뻗어도 2D 로 거의 안 보여 jab 을 guard 로 놓침",
+        rows.append(["(평가 이후) 정면에서는 팔을 뻗어도 2D로 거의 안 보여 jab을 guard로 놓침",
                      f"정면 jab: 테스트 {hit('jab')}, 데모 {dhit('demo', 'demo_video', 'jab')} → 같은 콤비 45° 데모 "
                      f"{dhit('demo45', 'demo45_video', 'jab')}. 대신 45° hook {dhit('demo45', 'demo45_video', 'hook')}",
                      "카메라를 비스듬히(45°) 두도록 안내, 깊이(z) 방향 손목 속도·팔 길이 변화 특징 추가, "
@@ -344,7 +344,7 @@ def s_vis(deck, S, root):
     table(sl, rows, LEFT, CONTENT_TOP + 4, 470, col_w=[1.2, 2.6, 2.2], size=11, row_h=56, bold_first_col=True)
     text(sl, LEFT, 360, 470, 140, [
         ("프레임별 라벨로 바꾼 이유", {"bold": True, "color": BLUE, "size": 13}),
-        ("원본 p4 는 영상 하나에 라벨 하나. 섀도복싱은 한 영상 안에 가드와 여러 펀치가 번갈아 나와서 stride 3 프레임 창 + 이동평균으로 프레임마다 라벨을 낸다", {"size": 12}),
+        ("원본 p4는 영상 하나에 라벨 하나. 섀도복싱은 한 영상 안에 가드와 여러 펀치가 번갈아 나와서 stride 3 프레임 창 + 이동평균으로 프레임마다 라벨을 낸다", {"size": 12}),
     ])
     T = load_test(root)
     fig = root / "report/figures"
@@ -371,7 +371,7 @@ def s_vis(deck, S, root):
 
 # ---------------------------------------------------------------------------
 def s_repro(deck, S, root):
-    sl = deck.slide(SEC4, "재현성: README 만 보고 p1_2 부터 다시 실행")
+    sl = deck.slide(SEC4, "재현성: README만 보고 p1_2부터 다시 실행")
     text(sl, LEFT, CONTENT_TOP, 430, 120, [
         ("GitHub 레포", {"bold": True, "color": BLUE, "size": 14}),
         ("주소: https://github.com/gomdoris19-ux/ai_ml_pj", {"size": 12, "bold": True, "color": INK}),
@@ -402,8 +402,8 @@ def s_repro(deck, S, root):
     table(sl, rows, LEFT, 250, 430, col_w=[1.6, 2.4], size=11, row_h=28)
     text(sl, 490, 400, 430, 115, [
         ("재현 확인 (실험 중 찾은 버그)", {"bold": True, "color": BLUE, "size": 13}),
-        ("같은 seed 로 다시 돌린 E8 이 0.428 → 0.439. 원인: 자동 펀치 라벨(14개 영상)이 마지막에 실행한 전처리 변형에 따라 달라짐 → 검출을 변형 전 좌표로 고정하고 E0~E13 을 다시 실행", {"size": 11}),
-        ("고친 뒤 E3 를 다시 학습: fold 5개의 F1 이 소수 6자리까지 같음 (CPU 1스레드·seed 42 고정)", {"size": 11}),
+        ("같은 seed로 다시 돌린 E8이 0.428 → 0.439. 원인: 자동 펀치 라벨(14개 영상)이 마지막에 실행한 전처리 변형에 따라 달라짐 → 검출을 변형 전 좌표로 고정하고 E0~E13을 다시 실행", {"size": 11}),
+        ("고친 뒤 E3를 다시 학습: fold 5개의 F1이 소수 6자리까지 같음 (CPU 1스레드·seed 42 고정)", {"size": 11}),
     ])
 
 

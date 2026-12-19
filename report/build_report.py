@@ -1,9 +1,9 @@
 """기술 보고서 만들기: report/stats.json + 그림 → report/Final_Report_draft.pptx
-(과제 템플릿 report/template/Final_Project_Report_Template.pptx 위에 만듦. 템플릿은 git 에 없으며, 없으면 빈 슬라이드로 만든다)
+(과제 템플릿 report/template/Final_Project_Report_Template.pptx 위에 만듦. 템플릿은 git에 없으며, 없으면 빈 슬라이드로 만든다)
 
-  (python-pptx 가 있는 python) report/build_report.py
+  (python-pptx가 있는 python) report/build_report.py
 
-수치는 모두 stats.json 에서 읽는다 (report/make_stats.py 가 만듦). 테스트·데모 수치는 촬영 후 채울 칸으로 둔다.
+수치는 모두 stats.json에서 읽는다 (report/make_stats.py가 만듦). 테스트·데모 수치는 촬영 후 채울 칸으로 둔다.
 """
 import sys
 import json
@@ -46,7 +46,7 @@ def cover(deck):
     if deck.tpl:   # 템플릿 표지('Final Project / 기술 보고서 Technical Report') 아래에 주제·이름
         light = RGBColor(0xD6, 0xE6, 0xF5)
         text(s, 53, 330, 760, 44, "카메라 한 대로 섀도복싱 펀치 분류", size=28, bold=True, color=WHITE, margin=0)
-        text(s, 53, 378, 760, 44, [("MediaPipe 3D 키포인트 시퀀스 → 1D-CNN 으로 가드 · 잽 · 크로스 · 훅 · 어퍼컷 다섯 동작을 구분하고,", {}),
+        text(s, 53, 378, 760, 44, [("MediaPipe 3D 키포인트 시퀀스 → 1D-CNN으로 가드 · 잽 · 크로스 · 훅 · 어퍼컷 다섯 동작을 구분하고,", {}),
                                    ("처음 보는 사람에 대해 얼마나 맞히는지 · 어디서 틀리는지를 분석", {})],
              size=13, color=light, margin=0, spacing=2)
         fin, base = E.get(FINAL, {}), E.get("E0", {})
@@ -62,7 +62,7 @@ def cover(deck):
                                 ("   인공지능과 머신러닝 · 기술 보고서", {"color": RGBColor(0xC9, 0xD1, 0xDE)})]], size=13, margin=0)
     text(s, 60, 112, 560, 130, [("카메라 한 대로", {}), ("섀도복싱 펀치 분류", {})],
          size=40, bold=True, color=WHITE, margin=0, spacing=2)
-    text(s, 60, 252, 540, 50, [("MediaPipe 3D 키포인트 시퀀스 → 1D-CNN 으로 다섯 동작을 구분하고,", {}),
+    text(s, 60, 252, 540, 50, [("MediaPipe 3D 키포인트 시퀀스 → 1D-CNN으로 다섯 동작을 구분하고,", {}),
                                ("처음 보는 사람에 대해 얼마나 맞히는지 · 어디서 틀리는지를 분석", {})],
          size=14, color=RGBColor(0xC9, 0xD1, 0xDE), margin=0, spacing=2)
     text(s, 60, 440, 500, 40, [[("20195340  김민", {"bold": True, "color": WHITE}),
@@ -161,14 +161,14 @@ def s_problem(deck):
         ("왜 이 문제인가", {"bold": True, "color": BLUE, "size": 15}),
         ("섀도복싱은 상대·코치 없이 혼자 하는 연습이라 무엇을 몇 번 쳤는지 남지 않는다", {"bullet": True}),
         ("휴대폰 카메라 하나로 펀치 종류와 횟수를 기록하면, 한쪽 손·한 종류에 치우친 연습을 바로 볼 수 있다", {"bullet": True}),
-        ("재미: 펀치 종류마다 몸 쓰는 방식(어깨 회전, 팔꿈치 각도, 무릎)이 달라 3D 키포인트로 구분할 수 있는지가 흥미로운 지점", {"bullet": True}),
+        ("재미있는 점: 펀치마다 몸 쓰는 방식(어깨 회전, 팔꿈치 각도, 무릎)이 달라서, 3D 키포인트만으로 구분이 되는지 보고 싶었다", {"bullet": True}),
     ], size=13)
     text(sl, LEFT, 318, 300, 190, [
         ("왜 이 다섯 라벨인가", {"bold": True, "color": BLUE, "size": 15}),
-        ("권투 기본 펀치 4종 = 모든 콤비네이션의 단위 (번호 1~6 도 이 넷의 앞손·뒷손)", {"bullet": True}),
-        ("guard 추가: 펀치는 약 0.3초인데 입력 창은 1초 → 펀치 영상의 창 대부분이 가드 자세. guard 없이 4클래스로 두면 가드 자세에 펀치 라벨이 붙는다 (E0 → E1 에서 확인)", {"bullet": True}),
+        ("권투 기본 펀치 4종 = 모든 콤비네이션의 단위 (번호 1~6도 이 넷의 앞손·뒷손)", {"bullet": True}),
+        ("guard 추가: 펀치는 약 0.3초인데 입력 창은 1초 → 펀치 영상의 창 대부분이 가드 자세. guard 없이 4클래스로 두면 가드 자세에 펀치 라벨이 붙는다 (E0 → E1에서 확인)", {"bullet": True}),
     ], size=13)
-    rows = [["라벨", "정답 기준 (orthodox 기준, southpaw 는 좌우 반대)", "애매한 경우"],
+    rows = [["라벨", "정답 기준 (orthodox 기준, southpaw는 좌우 반대)", "애매한 경우"],
             ["guard", "창 안에 펀치 구간 프레임이 하나도 없음", "말하기·손짓·스텝 연습 → other (창 버림)"],
             ["jab", "앞손을 곧게 뻗고 바로 돌아옴", "앞손 몸통 스트레이트도 jab"],
             ["cross", "뒷손 스트레이트, 허리·뒷어깨가 크게 돎", "잽·크로스 구분이 안 되는 각도 → 그 영상 제외"],
@@ -177,7 +177,7 @@ def s_problem(deck):
             ["창 규칙", "펀치 피크가 창 가운데 절반 → 그 펀치 / 펀치 없음 → guard", "펀치가 창 가장자리에 걸침 → 버림"]]
     table(sl, rows, 360, CONTENT_TOP + 4, 560, col_w=[1.1, 3.2, 2.9], size=11, row_h=44, bold_first_col=True,
           highlight_rows=(6,))
-    notes(sl, "라벨 정의와 애매한 경우의 처리. 애매한 피크는 모두 other 로 남겨 그 창을 학습에서 뺐다 (정밀도 우선).")
+    notes(sl, "라벨 정의와 애매한 경우의 처리. 애매한 피크는 모두 other로 남겨 그 창을 학습에서 뺐다 (정밀도 우선).")
 
 
 def s_acquisition(deck):
@@ -201,7 +201,7 @@ def s_acquisition(deck):
     # 1차 → 2차
     text(sl, LEFT, 262, 430, 250, [
         ("1차 → 2차: 부족한 클래스를 보고 다시 모음", {"bold": True, "color": BLUE, "size": 15}),
-        ("1차 17개 영상으로 세어 보니 hook 5명, uppercut 3명, southpaw 0명 → 사람 단위 5-fold 의 검증 fold 에 1~2명뿐이라 점수가 한 사람에 좌우됨", {"bullet": True}),
+        ("1차 17개 영상으로 세어 보니 hook 5명, uppercut 3명, southpaw 0명 → 사람 단위 5-fold의 검증 fold에 1~2명뿐이라 점수가 한 사람에 좌우됨", {"bullet": True}),
         ("2차는 훅·어퍼컷 강습 26개만 골라 받음 → hook 8명, uppercut 6명, southpaw 1명(13구간)", {"bullet": True}),
         ("한 펀치만 반복하는 영상이 적어서, 여러 펀치가 섞인 따라하기·강습 구간(mixed)도 펀치마다 라벨을 달아 사용", {"bullet": True}),
     ], size=13)
@@ -212,25 +212,25 @@ def s_acquisition(deck):
             ["45° 샌드백: stance 판정 불가", "1"],
             ["세미 어퍼컷·바디 샷 (라벨 정의 밖)", "1"]]
     table(sl, rows, 500, 268, 420, col_w=[4, 1], size=12, row_h=26, align=["l", "c"])
-    text(sl, 500, 432, 420, 70, "제외 이유는 docs/youtube_candidates.csv 와 영상수집_가이드.md 5절 수집 기록에 영상마다 남겼다",
+    text(sl, 500, 432, 420, 70, "제외 이유는 docs/youtube_candidates.csv와 영상수집_가이드.md 5절 수집 기록에 영상마다 남겼다",
          size=11, color=MUTED)
 
 
 def s_difficulties(deck):
     sl = deck.slide(SEC1, "어려움과 해결: 라벨은 자동 검출 + 사람 확인")
     rows = [["어려움", "시도·해결", "결과"],
-            ["한 펀치만 반복하는 영상이 부족", "따라하기·강습 구간(mixed)도 사용: p1_2 가 손목 신호 피크로 펀치를 찾고, 펀치마다 라벨", "클래스별 펀치 116~517개"],
-            ["강습 제목 기준 규칙 라벨이 틀림", "'훅 강습'에도 잽·가드·설명 동작이 섞임 → 피크 순간 프레임 시트를 보고 하나씩 --set 으로 수정, 애매하면 other", "2차 51구간 전부 확인"],
+            ["한 펀치만 반복하는 영상이 부족", "따라하기·강습 구간(mixed)도 사용: p1_2가 손목 신호 피크로 펀치를 찾고, 펀치마다 라벨", "클래스별 펀치 116~517개"],
+            ["강습 제목 기준 규칙 라벨이 틀림", "'훅 강습'에도 잽·가드·설명 동작이 섞임 → 피크 순간 프레임 시트를 보고 하나씩 --set으로 수정, 애매하면 other", "2차 51구간 전부 확인"],
             ["팔 모양으로 자동 분류 시도", "팔꿈치 각도·높이 규칙으로 훅/어퍼컷 필터 → 잽의 31%가 훅 필터를 통과 (분포가 겹침)", "자동 분류 포기, 사람 확인"],
-            ["거울 모드 따라하기 영상", "영상 속 stance 와 실제가 반대 → 키포인트로 판정 (몸 앞쪽에 있는 발, check_stance.py)", "southpaw 13구간 확인"],
-            ["같은 강사가 다른 영상에", "강사·체육관을 보고 person 을 합침 (사람 단위 분할에서 누수 방지)", "XTx2 · 397v → tbohu"],
-            ["skip 한 펀치가 guard 로 샘", "skip 피크를 지우면 '펀치 없음' 창 = guard 가 됨 → other 로 남겨 그 창을 버림", "라벨 버그 수정"],
+            ["거울 모드 따라하기 영상", "영상 속 stance와 실제가 반대 → 키포인트로 판정 (몸 앞쪽에 있는 발, check_stance.py)", "southpaw 13구간 확인"],
+            ["같은 강사가 다른 영상에", "강사·체육관을 보고 person을 합침 (사람 단위 분할에서 누수 방지)", "XTx2 · 397v → tbohu"],
+            ["skip 한 펀치가 guard로 들어감", "skip 피크를 지우면 '펀치 없음' 창 = guard가 됨 → other로 남겨 그 창을 버림", "라벨 버그 수정"],
             ["YouTube 자동 다운로드 막힘", "로그인(봇 확인) 요구 → 우회하지 않고 직접 받아 로컬 파일만 처리", "54개 수동 다운로드"]]
     table(sl, rows, LEFT, CONTENT_TOP + 2, 560, col_w=[2.0, 4.6, 1.7], size=10.5, row_h=46, bold_first_col=True)
     image(sl, ROOT / "data/annotations/plots/mixed_yt70.png", 612, CONTENT_TOP + 4, w=310)
     text(sl, 612, CONTENT_TOP + 84, 310, 120, [
         ("펀치 자동 검출 (p1_2)", {"bold": True, "color": BLUE, "size": 12}),
-        ("신호 = |손목 − 가드 위치| ÷ 어깨 폭. 크기·회전·좌우에 무관. 피크 높이 0.55 (0.47~0.51 은 스텝이라 올림). 회색 = 검출 구간", {"size": 11}),
+        ("신호 = |손목 − 가드 위치| ÷ 어깨 폭. 크기·회전·좌우에 무관. 피크 높이 0.55 (0.47~0.51은 스텝이라 올림). 회색 = 검출 구간", {"size": 11}),
     ])
     box(sl, 612, 262, 310, 200, fill=GREY_BG)
     text(sl, 620, 268, 296, 190, [
@@ -238,7 +238,7 @@ def s_difficulties(deck):
         ("1. draft: 자동 피크 + 규칙 라벨(앞손/뒷손 기준)", {"size": 11}),
         ("2. 피크 프레임 시트를 보고 틀린 것만 고침", {"size": 11}),
         ("   make_punch_labels.py --set mixed_yt54 2-7=jab 14=hook", {"size": 10, "color": MUTED}),
-        ("3. final → annotations/<id>.csv (git 에 포함)", {"size": 11}),
+        ("3. final → annotations/<id>.csv (git에 포함)", {"size": 11}),
         ("프레임 캡처는 YouTube 화면이라 저장소에 올리지 않고, 키포인트와 라벨만 올림", {"size": 10, "color": MUTED}),
     ])
 
@@ -265,12 +265,12 @@ def s_composition(deck):
         (f"각도: 정면 {v.get('front', 0)} · 45° {v.get('45', 0)} · 측면 {v.get('side', 0)}", {"bullet": True}),
         (f"자세: orthodox {st.get('orthodox', 0)} · southpaw {st.get('southpaw', 0)} (1명)", {"bullet": True}),
         (f"장소: 체육관 {pl.get('gym', 0)} · 집 {pl.get('home', 0)} · 스튜디오 {pl.get('studio', 0)} · 야외 {pl.get('outdoor', 0)}", {"bullet": True}),
-        ("한계: uppercut 의 약 2/3 가 한 사람(IRON BOY) → 사람 단위 CV 라 그 사람이 검증일 때 크게 흔들림. 측면·southpaw 가 적음", {"bullet": True, "color": WARN}),
+        ("한계: uppercut의 약 2/3가 한 사람(IRON BOY) → 사람 단위 CV라 그 사람이 검증일 때 크게 흔들림. 측면·southpaw가 적음", {"bullet": True, "color": WARN}),
     ], size=12)
     text(sl, LEFT, 372, 420, 140, [
         ("창: 30프레임(1초) · stride 15 · 5클래스 라벨 규칙", {"size": 11, "color": MUTED}),
         ("영상 = 서로 다른 YouTube 영상 수. 가이드 조건(클래스당 5개 이상) 충족", {"size": 11, "color": MUTED}),
-        ("guard 창이 전체의 약 절반 → 클래스 불균형 (E9 에서 다룸)", {"size": 11, "color": MUTED}),
+        ("guard 창이 전체의 약 절반 → 클래스 불균형 (E9에서 다룸)", {"size": 11, "color": MUTED}),
     ])
 
 
@@ -282,8 +282,8 @@ def s_preprocess(deck):
             ["30fps 리샘플", "30fps·24fps 영상이 섞여 같은 30프레임 창이 1초/1.25초로 달라짐 (창 라벨 규칙이 1초를 전제)",
              "타임스탬프로 1/30초 간격 재샘플링", "E2"],
             ["크기 정규화", "키·카메라 거리에 따라 좌표 크기가 다름", "골반 중심 원점, 몸통 길이로 나눔 (어깨 폭은 펀치 때 변해서 안 씀)", "E3"],
-            ["yaw 정렬 (최종 모델은 뺌)", "정면·45°·측면에 따라 좌표가 돌아감", "영상마다 골반선 방향 중앙값으로 한 번만 회전 → 오히려 F1 하락 (회전각을 부정확한 깊이 z 로 정함). E12 에서 빼서 개선", "E4 E12"],
-            ["southpaw 반전", "왼손잡이는 앞손·뒷손이 거울처럼 바뀜 → jab 이 오른손", "x 반전 + 좌우 랜드마크 교환 (앞손이 항상 왼손)", "E5"],
+            ["yaw 정렬 (최종 모델은 뺌)", "정면·45°·측면에 따라 좌표가 돌아감", "영상마다 골반선 방향 중앙값으로 한 번만 회전 → 오히려 F1 하락 (회전각을 부정확한 깊이 z로 정함). E12에서 빼서 개선", "E4 E12"],
+            ["southpaw 반전", "왼손잡이는 앞손·뒷손이 거울처럼 바뀜 → jab이 오른손", "x 반전 + 좌우 랜드마크 교환 (앞손이 항상 왼손)", "E5"],
             ["어깨·팔 특징", "펀치 종류는 손 위치보다 몸통 회전·팔꿈치 모양에서 차이 (jab↔cross, hook↔uppercut)", "어깨-골반 비틀림, 정면 어깨 폭, 팔꿈치 각, 손목 높이·속도 (좌우) 8개 추가 (99→107차원)", "E6"]]
     table(sl, rows, LEFT, CONTENT_TOP + 2, WIDTH, col_w=[1.4, 4.2, 4.2, 0.7], size=11, row_h=50, bold_first_col=True,
           align=["l", "l", "l", "c"])
@@ -299,7 +299,7 @@ def s_test_independence(deck):
             ["장소", "체육관·스튜디오·강사 집·야외", "본인 집 (방 한 곳)"],
             ["세션", "영상마다 다름", "1회 촬영 (2026-12-19), 학습 영상과 다른 날·옷"],
             ["카메라", "강습 영상 (편집된 구간 제외)", "휴대폰 후면, 고정, 세로 전신 (1080×1920, 30fps)"],
-            ["분할", "사람 단위 5-fold (한 사람은 한 fold 에만)", "p2 가 test 사람이 trainval 에 있으면 멈춤"]]
+            ["분할", "사람 단위 5-fold (한 사람은 한 fold에만)", "p2가 test 사람이 trainval에 있으면 멈춤"]]
     table(sl, rows, LEFT, CONTENT_TOP + 4, 520, col_w=[0.9, 2.6, 2.6], size=12, row_h=34, bold_first_col=True)
     text(sl, LEFT, 330, 520, 180, [
         ("촬영 (계획: docs/촬영목록.md)", {"bold": True, "color": BLUE, "size": 13}),
@@ -307,7 +307,7 @@ def s_test_independence(deck):
         ("클립마다 가드 → 펀치 15번(훅·어퍼컷은 앞손 8 + 뒷손 8) → 손뼉. 손뼉이 자동 기준(0.07 m)에 걸리지 않아 손뼉 시각 4개를 직접 지정 (find_clips.py --claps)", {"bullet": True}),
         ("R5 데모: 같은 콤비 순서표를 정면, 그리고 카메라를 오른쪽 앞 45°에 두고 한 번 더 (정면 잽을 놓치는 원인 확인용). "
          "순서표와 검출 피크를 맞춘 초안을 프레임으로 확인해 고침. 45°는 순서를 일부 바꿔 쳐서 실제 친 대로 40펀치", {"bullet": True}),
-        ("소리 제거(tools/strip_audio.py), 보여 주는 영상은 얼굴 흐림, 앞뒤 카메라 놓는 장면은 sources.csv 의 t_start·t_end 로 자름", {"bullet": True}),
+        ("소리 제거(tools/strip_audio.py), 보여 주는 영상은 얼굴 흐림, 앞뒤 카메라 놓는 장면은 sources.csv의 t_start·t_end로 자름", {"bullet": True}),
     ], size=11)
     after_exam(sl)
     T = load_test(ROOT)
@@ -333,7 +333,7 @@ def s_test_independence(deck):
     d45 = T["demo45_video"][0] if T["demo45_video"] else None
     if d45:
         rows.append(["R5 45°", d45["n_events_true"], "0.1초 프레임 확인 (순서 바뀐 곳은 친 대로, 1개 직접 추가)"])
-    text(sl, 590, 300, 330, 20, "정답 펀치 수 (펀치 아닌 손짓은 'other' 로 빼고 채점)", size=12, bold=True, color=BLUE)
+    text(sl, 590, 300, 330, 20, "정답 펀치 수 (펀치 아닌 손짓은 'other'로 빼고 채점)", size=12, bold=True, color=BLUE)
     table(sl, rows, 590, 322, 330, col_w=[1.0, 0.7, 2.8], size=9, row_h=26, align=["l", "r", "l"])
 
 
