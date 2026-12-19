@@ -414,9 +414,9 @@ def todo(sl, x, y, w, h, msg):
 AFTER_EXAM = RGBColor(0x9A, 0x6B, 0x00)
 
 
-def after_exam(sl, x=720, y=90, w=200):
+def after_exam(sl, x=720, y=90, w=200, why="12/19 촬영"):
     """서술형 평가 뒤에 바꾸거나 더한 슬라이드 표시 (제목 오른쪽 아래, 내용 위)."""
-    return text(sl, x, y, w, 17, "평가 이후 변경 사항 (12/19 촬영)", size=9, bold=True, color=AFTER_EXAM,
+    return text(sl, x, y, w, 17, f"평가 이후 변경 사항 ({why})", size=9, bold=True, color=AFTER_EXAM,
                 fill=PLACEHOLDER_FILL, line=RGBColor(0xE0, 0xB8, 0x4A), align="c", anchor="m", margin=2)
 
 

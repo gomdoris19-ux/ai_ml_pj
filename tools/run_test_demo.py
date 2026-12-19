@@ -192,11 +192,13 @@ def _uncomment(paths, vid, date):
 
 # ---------------------------------------------------------------------------
 def evaluate(args, paths):
-    active = [r for r in my_rows(paths) if (paths["data"] / r["file"]).exists()]
+    # 영상이 아니라 키포인트(p1 결과)가 있는 줄을 쓴다 → GitHub 에서 받은 저장소(영상 없음)에서도 수치를 재현.
+    # 영상이 없으면 p4 가 오버레이 mp4 만 건너뛴다
+    active = [r for r in my_rows(paths) if (paths["raw"] / f"{r['video_id']}.npz").exists()]
     test_ids = [r["video_id"] for r in active if r["split"] == "test"]
     demos = demo_ids(args, active)
     if not test_ids:
-        raise SystemExit("테스트 클립이 없음 → prep 먼저")
+        raise SystemExit("테스트 클립 키포인트가 없음 → prep 먼저")
 
     # 1) 라벨 확정 (draft → <id>.csv). 이미 확정했어도 draft 기준으로 다시 씀
     run([PY, "tools/make_punch_labels.py", "--data", args.data, "--final", *test_ids])

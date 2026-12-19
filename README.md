@@ -35,7 +35,7 @@ python scripts/p1_create_raw_keypoints.py         # (영상이 있을 때만) so
 python scripts/p1_2_post_processing.py --no-yaw --out interp_resample_scale_mirror
 python scripts/p2_create_dataset.py --exp E12 --processed interp_resample_scale_mirror --features shoulder
 python scripts/p3_train_mlp.py --exp E12 --model cnn --cv --final   # 사람 단위 5-fold + trainval 전체 재학습
-python scripts/p4_predict.py --exp E12 --final                      # 테스트 영상 예측 (내 영상이 있을 때)
+python scripts/p4_predict.py --exp E12 --final                      # 테스트 영상 예측 (영상이 없으면 오버레이 mp4 없이 지표·그림만)
 ```
 
 실험 전체(E0~E13)를 한 번에 다시 돌리려면 (CPU 로 실험 하나에 5~15분):
@@ -83,14 +83,28 @@ python tools/join_demos.py                             # 데모 두 개(정면·
 `t_start, t_end` 로 자른다 (p1 이 그 구간만 키포인트를 뽑고 오버레이도 그 구간만 그림). 데모마다 지표는
 `predict_final/<데모>_metrics.json`, 이미 고친 라벨 초안(`<데모>_draft.csv`)은 prep 이 덮어쓰지 않는다.
 
-p4 를 직접 부를 때:
+**영상 없이 (GitHub 에서 받은 그대로) 테스트·데모 수치 재현**: 테스트·데모의 키포인트(`data/raw_keypoints/`)와
+확정 라벨(`data/annotations/`)이 저장소에 있으므로 `eval` 만 실행하면 된다 (prep 은 영상이 필요). 오버레이 mp4 만 빠지고
+`results/test_summary.md`, 지표, 타임라인 그림은 그대로 나온다. 2절의 p1_2 와 3절의 E0·E12 학습을 먼저 해 두면 된다
+(저장소의 `checkpoints/E12_final.pth`, `E0_final.pth` 를 그대로 써도 됨).
+
+```bash
+python tools/run_test_demo.py eval        # 최종 모델 E12 + 베이스라인 E0 → results/test_summary.md
+```
+
+p4 를 직접 부를 때 (`--no-video` 를 주면 영상 없이 지표·그림만):
 
 ```bash
 # 테스트 영상 전체 (split=test). --final = trainval 전체로 다시 학습한 checkpoints/<exp>_final.pth
-python scripts/p4_predict.py --exp FINAL --final
+python scripts/p4_predict.py --exp E12 --final --no-video
 # 콤비네이션 데모: 정답(start,end,label 초 단위)을 주면 틀린 순간을 빨간 테두리로 표시
-python scripts/p4_predict.py --exp FINAL --final --ids combo_demo --gt data/annotations/combo_demo.csv
+python scripts/p4_predict.py --exp E12 --final --ids combo_demo --gt data/annotations/combo_demo.csv --no-video
+python scripts/p4_predict.py --exp E12 --final --ids combo_demo_45 --gt data/annotations/combo_demo_45.csv --no-video
 ```
+
+GitHub 에서 받은 저장소를 새 가상환경(Python 3.10, requirements.txt)에서 위 순서대로 다시 실행해 확인했다 (2026-12-19):
+E12·E0 의 CV 지표, `E12_final.pth` 가중치, 테스트·두 데모 지표, `results/test_summary.md` 가 저장소와 모두 같았다.
+(p1_2 를 다시 돌리면 테스트·데모의 `<id>_auto.csv` 는 기본 검출 기준으로 다시 써지지만, 채점은 확정 라벨 `<id>.csv` 로 하므로 결과는 같다.)
 
 출력 (`results/<exp>/test_final/`, 데모는 `predict_final/`): `<id>_overlay.mp4`(원본 영상 + 2D 뼈대 + 예측 라벨 + 확신도 막대 + 펀치 횟수,
 틀리면 빨간 테두리), `<id>_timeline.png`(정답·예측·확신도), `confusion_*.png`, `test_metrics.json`, `per_video.csv`.
