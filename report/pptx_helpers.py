@@ -426,15 +426,22 @@ def load_test(root):
     import json
     final = (root / "results/final_model.txt").read_text(encoding="utf-8").split()[0]
     out = {"final": final}
+
+    def _j(p):
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
     for exp in (final, "E0"):
         t = root / f"results/{exp}/test_final/test_metrics.json"
-        d = root / f"results/{exp}/predict_final/test_metrics.json"
         if not t.exists():
             return None
-        out[exp] = {"test": json.loads(t.read_text(encoding="utf-8")),
-                    "demo": json.loads(d.read_text(encoding="utf-8")) if d.exists() else None}
+        pd = root / f"results/{exp}/predict_final"
+        out[exp] = {"test": _j(t), "demo": _j(pd / "combo_demo_metrics.json"),       # 정면 데모
+                    "demo45": _j(pd / "combo_demo_45_metrics.json")}                   # 45° 데모
     out["per_video"] = list(csv.DictReader(open(root / f"results/{final}/test_final/per_video.csv", encoding="utf-8")))
-    out["demo_video"] = list(csv.DictReader(open(root / f"results/{final}/predict_final/per_video.csv", encoding="utf-8")))
+    pd = root / f"results/{final}/predict_final"
+    out["demo_video"] = list(csv.DictReader(open(pd / "combo_demo_per_video.csv", encoding="utf-8")))
+    p45 = pd / "combo_demo_45_per_video.csv"
+    out["demo45_video"] = list(csv.DictReader(open(p45, encoding="utf-8"))) if p45.exists() else []
     det = {r["video_id"]: r for r in csv.DictReader(open(root / "data/raw_keypoints/detection_report.csv",
                                                          encoding="utf-8-sig"))}
     out["det"] = det

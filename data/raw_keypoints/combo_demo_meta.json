@@ -2,13 +2,13 @@
   "fps": 30.0,
   "width": 1080,
   "height": 1920,
-  "n_frames": 1929,
+  "n_frames": 1738,
   "n_frames_reported": 1929,
-  "n_detected": 1887,
-  "detection_rate": 0.9782270606531882,
-  "duration_s": 64.3,
-  "t_start": null,
-  "t_end": null,
+  "n_detected": 1738,
+  "detection_rate": 1.0,
+  "duration_s": 57.93333333333333,
+  "t_start": 2.5,
+  "t_end": 60.4,
   "video_id": "combo_demo",
   "video_path": "videos\\R5_demo.mp4",
   "url": "",
@@ -24,8 +24,8 @@
     "place": "home",
     "date": "2026-12-19",
     "split": "demo",
-    "t_start": "",
-    "t_end": "",
-    "note": "순서표대로"
+    "t_start": "2.5",
+    "t_end": "60.4",
+    "note": "순서표대로 정면 (앞뒤 카메라 놓는 장면 자름)"
   }
 }

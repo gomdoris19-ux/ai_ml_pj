@@ -179,16 +179,20 @@ def s_final_vs_base(deck, S, root):
         after_exam(sl)
         t0, tf = T["E0"]["test"], T[F]["test"]
         d0, df = T["E0"]["demo"] or {}, T[F]["demo"] or {}
+        q0, qf = T["E0"]["demo45"] or {}, T[F]["demo45"] or {}
         n_t, n_d = sum(int(r["n_events_true"]) for r in T["per_video"]), sum(int(r["n_events_true"]) for r in T["demo_video"])
+        n_q = sum(int(r["n_events_true"]) for r in T["demo45_video"])
         g = lambda m, *k: f2(_dig(m, *k))  # noqa: E731
         rows = [["테스트 (내 영상, 처음 봄)", "E0", F],
                 ["창 macro-F1 (R1 정면)", g(t0, "window", "macro_f1"), g(tf, "window", "macro_f1")],
                 ["프레임 정확도", g(t0, "frame", "accuracy"), g(tf, "frame", "accuracy")],
                 [f"펀치 단위 정확도 ({n_t}개)", g(t0, "event", "accuracy"), g(tf, "event", "accuracy")],
-                [f"데모 펀치 단위 ({n_d}개, 콤비)", g(d0, "event", "accuracy"), g(df, "event", "accuracy")]]
-        table(sl, rows, 540, 352, 380, col_w=[2.4, 0.8, 0.8], size=10, row_h=24, bold_first_col=True,
+                [f"데모 정면 펀치 단위 ({n_d}개, 콤비)", g(d0, "event", "accuracy"), g(df, "event", "accuracy")]]
+        if T["demo45_video"]:
+            rows.append([f"데모 45° 펀치 단위 ({n_q}개, 콤비)", g(q0, "event", "accuracy"), g(qf, "event", "accuracy")])
+        table(sl, rows, 540, 350, 380, col_w=[2.4, 0.8, 0.8], size=10, row_h=21, bold_first_col=True,
               highlight_rows=(1,), align=["l", "c", "c"])
-        text(sl, 540, 474, 380, 40, "모델은 CV 로만 골랐고 테스트는 고른 뒤 한 번 실행. 창 정확도는 guard 가 대부분이라 펀치 단위를 같이 본다",
+        text(sl, 540, 480, 380, 40, "모델은 CV 로만 골랐고 테스트는 고른 뒤 한 번 실행. 창 정확도는 guard 가 대부분이라 펀치 단위를 같이 본다",
              size=9, color=MUTED)
     notes(sl, "E0 은 영상 라벨이라 guard 가 없는 4클래스다. 클래스 수가 달라 macro-F1 을 그대로 비교하면 E0 에 유리할 수 있어 펀치 클래스별 F1 도 함께 보였다.")
 
@@ -263,12 +267,21 @@ def s_other_conditions(deck, S, root):
         return
     after_exam(sl)
     F = T["final"]
-    tf, df = T[F]["test"], T[F]["demo"] or {}
+    tf, df, qf = T[F]["test"], T[F]["demo"] or {}, T[F]["demo45"] or {}
     pc = _dig(tf, "window", "per_class") or {}
     rec = lambda c: f2(_dig(pc, c, "recall"))  # noqa: E731
     pv = {r["class"]: r for r in T["per_video"]}
     hit = lambda c: (round(float(pv[c]["event_acc"]) * int(pv[c]["n_events_true"])), int(pv[c]["n_events_true"]))  # noqa: E731
     det_min = min(float(r["detection_rate"]) for v, r in T["det"].items() if "_me_" in v)
+    dd = (T["demo_video"] or [None])[0], _dig(T[F]["demo"], "event", "per_class") or {}
+    qd = (T["demo45_video"] or [None])[0], _dig(T[F]["demo45"], "event", "per_class") or {}
+
+    def dh(d, c):   # 데모 펀치 단위 맞힘 수 (recall × 정답 수)
+        v, pc_ = d
+        if not v:
+            return "–"
+        n = int(v["true_" + c])
+        return f"{round((_dig(pc_, c, 'recall') or 0) * n)}/{n}"
     # 왼쪽: 평가 전에 쓴 예측 (그대로) → 테스트로 확인
     msg = S.get("predict_msg", [])[:1] + [
         ("평가 전 예측 → 테스트로 확인 (R1 정면만 촬영)", {"bold": True, "color": BLUE, "size": 12}),
@@ -278,15 +291,23 @@ def s_other_conditions(deck, S, root):
          f"jab 도 {hit('jab')[0]}/{hit('jab')[1]}: 정면에서는 팔이 카메라 쪽(깊이)으로 뻗어 2D 로 거의 안 보임", {"bullet": True, "size": 11}),
         (f"hook 이 약할 것 → 틀림: 펀치 {hit('hook')[0]}/{hit('hook')[1]} (팔이 옆으로 움직여 정면에서 잘 보임)", {"bullet": True, "size": 11}),
         (f"집에서 검출률이 떨어질 것 → 틀림: 세로 전신 촬영으로 {det_min * 100:.0f}%", {"bullet": True, "size": 11}),
-        (f"데모(콤비)는 더 낮을 것 → 맞음: 펀치 단위 {f2(_dig(df, 'event', 'accuracy'))} "
-         f"(테스트 {f2(_dig(tf, 'event', 'accuracy'))}). 이어 친 잽이 1초 창 안에서 묻힘", {"bullet": True, "size": 11}),
+        (f"데모(콤비)는 더 낮을 것 → 맞음: 정면 펀치 단위 {f2(_dig(df, 'event', 'accuracy'))} "
+         f"(테스트 {f2(_dig(tf, 'event', 'accuracy'))})", {"bullet": True, "size": 11}),
+        ("정면 jab 을 놓치는 게 각도 때문인지 확인 (45° 데모)", {"bold": True, "color": BLUE, "size": 12}),
+        (f"손목이 가드에서 벗어난 거리(÷어깨 폭) 중앙값: 내 정면 jab {S.get('amp_front', '0.31~0.40')} vs 학습 YouTube 정면 "
+         f"{S.get('amp_yt', '1.20')}. 같은 콤비를 45°로 찍으니 {S.get('amp_45', '0.99')} → jab {dh(qd, 'jab')}"
+         f" (정면 {dh(dd, 'jab')}), 펀치 단위 {f2(_dig(qf, 'event', 'accuracy'))}", {"bullet": True, "size": 11}),
+        (f"대신 hook 은 {dh(qd, 'hook')} (정면 {dh(dd, 'hook')}) 로 떨어짐 = k-fold 에서도 45° hook recall 0.14. "
+         "각도마다 잘 보이는 펀치가 다르다", {"bullet": True, "size": 11}),
     ]
-    text(sl, LEFT, CONTENT_TOP, 460, 400, msg, size=11, spacing=3)
-    image(sl, root / f"results/{F}/test_final/confusion_window.png", 520, CONTENT_TOP - 2, h=230)
-    rows = [["R1 클립", "정답", "맞힘"]] + [[c, hit(c)[1], hit(c)[0]] for c in ["jab", "cross", "hook", "uppercut"] if c in pv]
-    table(sl, rows, 520, 350, 400, col_w=[2, 1, 1], size=10, row_h=22, align=["l", "r", "r"])
-    text(sl, 520, 462, 400, 50, "놓친 펀치는 거의 모두 guard 로 예측 (펀치끼리 헷갈린 것은 cross→hook 1창뿐). "
-         "틀린 종류보다 '펀치가 있는지'를 못 잡는 것이 테스트의 주된 실패", size=10, color=MUTED)
+    text(sl, LEFT, CONTENT_TOP - 4, 470, 420, msg, size=11, spacing=2)
+    image(sl, root / f"results/{F}/test_final/confusion_window.png", 540, CONTENT_TOP - 2, h=200)
+    rows = [["맞힌 펀치", "R1 테스트", "데모 정면", "데모 45°"]] + [
+        [c, f"{hit(c)[0]}/{hit(c)[1]}", dh(dd, c), dh(qd, c)] for c in ["jab", "cross", "hook", "uppercut"] if c in pv]
+    table(sl, rows, 520, 318, 400, col_w=[1.2, 1, 1, 1], size=10, row_h=22, align=["l", "r", "r", "r"])
+    text(sl, 520, 432, 400, 80, "테스트·정면 데모에서 놓친 펀치는 거의 모두 guard 로 예측 = '펀치가 있는지'를 못 잡음. "
+         "45° 에서는 펀치는 잡지만 hook 을 jab 으로 (손이 화면 옆으로 뻗어 보임). 모델은 그대로, 촬영 각도만 바꿈",
+         size=10, color=MUTED)
 
 
 def s_fix(deck, S, root):
@@ -298,12 +319,17 @@ def s_fix(deck, S, root):
         after_exam(sl)
         pv = {r["class"]: r for r in T["per_video"]}
         hit = lambda c: f"{round(float(pv[c]['event_acc']) * int(pv[c]['n_events_true']))}/{pv[c]['n_events_true']}"  # noqa: E731
-        dv = T["demo_video"][0]
-        dpc = _dig(T[T["final"]]["demo"], "event", "per_class") or {}
-        dhit = lambda c: f"{round((_dig(dpc, c, 'recall') or 0) * int(dv['true_' + c]))}/{dv['true_' + c]}"  # noqa: E731
-        rows.append(["(평가 이후) 정면에서 jab·cross 를 guard 로 놓침",
-                     f"맞힌 펀치: 테스트 jab {hit('jab')}, cross {hit('cross')} / 데모 jab {dhit('jab')}, cross {dhit('cross')}",
-                     "앞뒤(깊이) 방향 손목 속도·팔 길이 변화 특징 추가, 정면 학습 영상 늘리기, 펀치 피크 중심 창으로 분류"])
+        def dhit(key, vkey, c):
+            v = T[vkey][0] if T[vkey] else None
+            if not v:
+                return "–"
+            pc_ = _dig(T[T["final"]][key], "event", "per_class") or {}
+            return f"{round((_dig(pc_, c, 'recall') or 0) * int(v['true_' + c]))}/{v['true_' + c]}"
+        rows.append(["(평가 이후) 정면에서는 팔을 뻗어도 2D 로 거의 안 보여 jab 을 guard 로 놓침",
+                     f"정면 jab: 테스트 {hit('jab')}, 데모 {dhit('demo', 'demo_video', 'jab')} → 같은 콤비 45° 데모 "
+                     f"{dhit('demo45', 'demo45_video', 'jab')}. 대신 45° hook {dhit('demo45', 'demo45_video', 'hook')}",
+                     "카메라를 비스듬히(45°) 두도록 안내, 깊이(z) 방향 손목 속도·팔 길이 변화 특징 추가, "
+                     "정면 jab·45° hook 학습 영상 늘리기"])
         hl = (len(rows) - 1,)
     table(sl, rows, LEFT, CONTENT_TOP + 4, WIDTH, col_w=[2, 3, 4], size=11, row_h=52 if T is None else 46,
           bold_first_col=True, highlight_rows=hl)
@@ -329,16 +355,16 @@ def s_vis(deck, S, root):
     after_exam(sl)
     F = T["final"]
     dv = T["demo_video"][0]
-    text(sl, 520, CONTENT_TOP - 6, 400, 18, f"R5 데모 타임라인 ({F}): 위 정답 · 가운데 예측 · 아래 확률, 빨강 = 틀림",
+    text(sl, 520, CONTENT_TOP - 6, 400, 18, f"R5 정면 데모 타임라인 ({F}): 위 정답 · 가운데 예측 · 아래 확률, 빨강 = 틀림",
          size=10, bold=True, color=BLUE)
     image(sl, root / f"results/{F}/predict_final/combo_demo_timeline.png", 520, CONTENT_TOP + 12, w=400)
     image(sl, fig / "demo_ok.png", 520, 286, w=196)
     image(sl, fig / "demo_fail.png", 724, 286, w=196)
     text(sl, 520, 428, 400, 84, [
-        (f"데모 영상: {float(dv['frame_acc']):.2f} 프레임 정확도, 펀치 정답 jab {dv['true_jab']} · cross {dv['true_cross']} · "
-         f"hook {dv['true_hook']} · uppercut {dv['true_uppercut']} 중 예측 {dv['pred_jab']} · {dv['pred_cross']} · "
-         f"{dv['pred_hook']} · {dv['pred_uppercut']}", {"size": 10}),
-        ("영상 캡처 대신 키포인트 뼈대로 그림 (위 정면, 아래 위에서 본 모습). 오버레이 영상(얼굴 흐림, 소리 없음)은 따로 제출, 저장소에는 올리지 않음",
+        (f"제출 데모 = 정면({float(dv['frame_acc']):.2f} 프레임 정확도) + 45°"
+         + (f"({float(T['demo45_video'][0]['frame_acc']):.2f})" if T["demo45_video"] else "")
+         + " 두 콤비를 이어 붙인 2분 영상 (tools/join_demos.py)", {"size": 10}),
+        ("영상 캡처 대신 키포인트 뼈대로 그림 (위 정면, 아래 위에서 본 모습). 오버레이 영상(얼굴 흐림, 소리 없음, H.264)은 따로 제출, 저장소에는 올리지 않음",
          {"size": 9, "color": MUTED}),
     ])
 

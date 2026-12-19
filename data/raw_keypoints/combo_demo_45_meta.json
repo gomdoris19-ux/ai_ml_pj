@@ -1,0 +1,31 @@
+{
+  "fps": 30.0,
+  "width": 1080,
+  "height": 1920,
+  "n_frames": 1759,
+  "n_frames_reported": 2014,
+  "n_detected": 1759,
+  "detection_rate": 1.0,
+  "duration_s": 58.63333333333333,
+  "t_start": 4.8,
+  "t_end": 63.4,
+  "video_id": "combo_demo_45",
+  "video_path": "videos\\R5_demo_45.mp4",
+  "url": "",
+  "stream": null,
+  "source_row": {
+    "video_id": "combo_demo_45",
+    "file": "videos/R5_demo_45.mp4",
+    "url": "",
+    "class": "combo",
+    "person": "me",
+    "stance": "orthodox",
+    "view": "45",
+    "place": "home",
+    "date": "2026-12-19",
+    "split": "demo",
+    "t_start": "4.8",
+    "t_end": "63.4",
+    "note": "순서표대로 카메라 오른쪽 앞 45° (앞뒤 자름)"
+  }
+}

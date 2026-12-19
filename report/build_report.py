@@ -305,8 +305,9 @@ def s_test_independence(deck):
         ("촬영 (계획: docs/촬영목록.md)", {"bold": True, "color": BLUE, "size": 13}),
         ("계획은 R1~R4 (정면 / 측면 / 45° / southpaw) × 4클래스였으나 실제로는 R1 정면 1조건만 촬영 → 테스트 클립 4개", {"bullet": True}),
         ("클립마다 가드 → 펀치 15번(훅·어퍼컷은 앞손 8 + 뒷손 8) → 손뼉. 손뼉이 자동 기준(0.07 m)에 걸리지 않아 손뼉 시각 4개를 직접 지정 (find_clips.py --claps)", {"bullet": True}),
-        ("R5 데모: 콤비네이션 순서표 44펀치. 순서표와 검출 피크를 맞춘 초안을 0.25초 간격 프레임으로 확인해 고침", {"bullet": True}),
-        ("영상은 소리를 지우고(tools/strip_audio.py, 화면은 원본과 같음) 저장, 보여 주는 영상은 얼굴을 흐림", {"bullet": True}),
+        ("R5 데모: 같은 콤비 순서표를 정면, 그리고 카메라를 오른쪽 앞 45°에 두고 한 번 더 (정면 잽을 놓치는 원인 확인용). "
+         "순서표와 검출 피크를 맞춘 초안을 프레임으로 확인해 고침. 45°는 순서를 일부 바꿔 쳐서 실제 친 대로 40펀치", {"bullet": True}),
+        ("소리 제거(tools/strip_audio.py), 보여 주는 영상은 얼굴 흐림, 앞뒤 카메라 놓는 장면은 sources.csv 의 t_start·t_end 로 자름", {"bullet": True}),
     ], size=11)
     after_exam(sl)
     T = load_test(ROOT)
@@ -316,11 +317,11 @@ def s_test_independence(deck):
         return
     det = T["det"]
     ids = [("jab_me_s1_front", "R1 jab"), ("cross_me_s1_front", "R1 cross"), ("hook_me_s1_front", "R1 hook"),
-           ("uppercut_me_s1_front", "R1 uppercut"), ("combo_demo", "R5 데모")]
+           ("uppercut_me_s1_front", "R1 uppercut"), ("combo_demo", "R5 데모 정면"), ("combo_demo_45", "R5 데모 45°")]
     rows = [["클립", "프레임", "검출률"]] + [[name, det[v]["n_frames"], f"{float(det[v]['detection_rate']) * 100:.1f}%"]
                                          for v, name in ids if v in det]
     text(sl, 590, CONTENT_TOP, 330, 20, "촬영 2026-12-19 · 본인 집 · MediaPipe 검출률", size=12, bold=True, color=BLUE)
-    table(sl, rows, 590, CONTENT_TOP + 22, 330, col_w=[1.6, 1, 1], size=11, row_h=24, align=["l", "r", "r"])
+    table(sl, rows, 590, CONTENT_TOP + 22, 330, col_w=[1.6, 1, 1], size=10, row_h=21, align=["l", "r", "r"])
     pv = {r["video_id"]: r for r in T["per_video"]}
     how = {"jab_me_s1_front": "검출 기준을 낮춰(0.22) 다시 찾음 + 1개 직접 추가",
            "cross_me_s1_front": "자동 검출 확인", "hook_me_s1_front": "자동 검출 확인",
@@ -328,9 +329,12 @@ def s_test_independence(deck):
     rows = [["클립", "정답 펀치", "라벨 방법"]] + [[name, pv[v]["n_events_true"], how[v]] for v, name in ids[:4] if v in pv]
     dv = T["demo_video"][0] if T["demo_video"] else None
     if dv:
-        rows.append(["R5 데모", dv["n_events_true"], "순서표 + 프레임 확인 (8개 직접 추가)"])
+        rows.append(["R5 정면", dv["n_events_true"], "순서표 + 0.25초 프레임 확인 (8개 직접 추가)"])
+    d45 = T["demo45_video"][0] if T["demo45_video"] else None
+    if d45:
+        rows.append(["R5 45°", d45["n_events_true"], "0.1초 프레임 확인 (순서 바뀐 곳은 친 대로, 1개 직접 추가)"])
     text(sl, 590, 300, 330, 20, "정답 펀치 수 (펀치 아닌 손짓은 'other' 로 빼고 채점)", size=12, bold=True, color=BLUE)
-    table(sl, rows, 590, 322, 330, col_w=[1.1, 0.8, 2.6], size=10, row_h=28, align=["l", "r", "l"])
+    table(sl, rows, 590, 322, 330, col_w=[1.0, 0.7, 2.8], size=9, row_h=26, align=["l", "r", "l"])
 
 
 # ============================================================================

@@ -25,7 +25,8 @@ uppercut_me_s1_front,videos/R1_s1_home_front.mp4,,uppercut,me,orthodox,front,hom
 #hook_me_s2_southpaw,videos/R4_s2_southpaw.mp4,,hook,me,southpaw,front,home,,test,,,세션2 앞손8 뒷손8
 #uppercut_me_s2_southpaw,videos/R4_s2_southpaw.mp4,,uppercut,me,southpaw,front,home,,test,,,세션2 앞손8 뒷손8
 # R5 데모 콤비네이션 (정답: data/annotations/combo_demo.csv)
-combo_demo,videos/R5_demo.mp4,,combo,me,orthodox,front,home,2026-12-19,demo,,,순서표대로
+combo_demo,videos/R5_demo.mp4,,combo,me,orthodox,front,home,2026-12-19,demo,2.5,60.4,순서표대로 정면 (앞뒤 카메라 놓는 장면 자름)
+combo_demo_45,videos/R5_demo_45.mp4,,combo,me,orthodox,45,home,2026-12-19,demo,4.8,63.4,순서표대로 카메라 오른쪽 앞 45° (앞뒤 자름)
 # ---- YouTube 학습·검증 (trainval). 선별: tools/screen_candidates.py --body knee, 채택: 프레임 확인 (docs/영상수집_가이드.md 5절) ----
 # feet_out = 구간에서 발이 화면 밖인 프레임이 10% 넘음 (완화 기준 골반·무릎으로 채택). mixed = 펀치별 라벨 annotations/<id>.csv
 jab_yt01,videos/candidates/bz3Bv1y-mYo.mp4,https://www.youtube.com/watch?v=bz3Bv1y-mYo,jab,yt_bz3b,orthodox,front,gym,,trainval,389.8,417.8,따라하기 R11 JAB 라운드(화면 글자); feet_out

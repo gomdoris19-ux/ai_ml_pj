@@ -1,5 +1,6 @@
 video_id,class,person,split,fps,n_frames,n_detected,detection_rate,warn
-combo_demo,combo,me,demo,30.000,1929,1887,0.978,0
+combo_demo,combo,me,demo,30.000,1738,1738,1.000,0
+combo_demo_45,combo,me,demo,30.000,1759,1759,1.000,0
 cross_me_s1_front,cross,me,test,30.000,859,859,1.000,0
 cross_yt01,cross,yt_bz3b,trainval,29.970,569,569,1.000,0
 cross_yt02,cross,yt_begm,trainval,25.000,206,206,1.000,0

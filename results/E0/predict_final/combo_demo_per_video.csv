@@ -1,0 +1,2 @@
+video_id,class,person,view,stance,frame_acc,event_acc,n_events_true,gt_source,true_jab,true_cross,true_hook,true_uppercut,pred_jab,pred_cross,pred_hook,pred_uppercut
+combo_demo,combo,me,front,orthodox,0.223,0.182,44,gt,14,14,8,8,10,1,26,23

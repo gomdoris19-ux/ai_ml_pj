@@ -76,7 +76,12 @@ python scripts/p3_train_mlp.py --exp E12 --model cnn --cv --final
 python tools/run_test_demo.py prep --date 2026-12-19   # 손뼉으로 클립 경계 → p1 → p1_2 → 라벨 초안·확인 그림
 # (그림을 보고 틀린 피크만 tools/make_punch_labels.py --set 으로 고침)
 python tools/run_test_demo.py eval                     # 라벨 확정 → p2 → p4 --final (최종 모델 + E0) → results/test_summary.md
+python tools/join_demos.py                             # 데모 두 개(정면·45°)를 이어 붙인 제출용 H.264 MP4 (pip install imageio-ffmpeg)
 ```
+
+데모는 `sources.csv` 에서 `split=demo` 인 줄 전부 (`combo_demo` 정면, `combo_demo_45` 45°). 녹화 앞뒤의 카메라 놓는 장면은 그 줄의
+`t_start, t_end` 로 자른다 (p1 이 그 구간만 키포인트를 뽑고 오버레이도 그 구간만 그림). 데모마다 지표는
+`predict_final/<데모>_metrics.json`, 이미 고친 라벨 초안(`<데모>_draft.csv`)은 prep 이 덮어쓰지 않는다.
 
 p4 를 직접 부를 때:
 
@@ -123,28 +128,38 @@ python scripts/p4_predict.py --exp FINAL --final --ids combo_demo --gt data/anno
   (uppercut 창의 61% IRON BOY, hook 창의 47% tbohu) → hook 은 tbohu 0.69, 다른 사람은 0~0.18. 각도별 정확도 정면 0.71 > 45° 0.57 > 측면 0.52
 ### 테스트·데모 (평가 이후 추가, 2026-12-19 촬영)
 
-본인 영상 (학습에 없는 사람·장소·날짜), 정면 orthodox 1조건만 촬영 (계획의 측면·45°·southpaw 는 촬영하지 못함). 모델은 CV 로 고른 뒤 한 번만 실행. 전체 표: `results/test_summary.md`
+본인 영상 (학습에 없는 사람·장소·날짜). 테스트 클립은 정면 orthodox 1조건만 촬영 (계획의 측면·45°·southpaw 는 촬영하지 못함).
+데모는 같은 콤비 순서표를 정면, 그리고 카메라를 오른쪽 앞 45° 에 두고 한 번 더 찍었다 (정면 jab 을 놓치는 원인 확인용).
+모델은 CV 로 고른 뒤 그대로 실행 (45° 데모도 같은 E12, 다시 학습하지 않음). 전체 표: `results/test_summary.md`
 
-| 모델 | 테스트 창 acc | 테스트 창 macro-F1 | 테스트 프레임 acc | 테스트 펀치 acc (64개) | 데모 프레임 acc | 데모 펀치 acc (44개) |
+| 모델 | 테스트 창 acc | 테스트 창 macro-F1 | 테스트 프레임 acc | 테스트 펀치 acc (64개) | 정면 데모 프레임 / 펀치 acc (44개) | 45° 데모 프레임 / 펀치 acc (40개) |
 |---|---|---|---|---|---|---|
-| E0 | 0.267 | 0.207 | 0.276 | 0.297 | 0.223 | 0.182 |
-| **E12** | 0.760 | 0.546 | 0.759 | 0.469 | 0.631 | 0.273 |
+| E0 | 0.267 | 0.207 | 0.276 | 0.297 | 0.223 / 0.182 | 0.203 / 0.175 |
+| **E12** | 0.760 | 0.546 | 0.759 | 0.469 | 0.630 / 0.273 | 0.679 / 0.500 |
 
-- 맞힌 펀치 (E12): 테스트 jab 5/15, cross 0/13, hook 15/18, uppercut 10/18 · 데모 jab 0/14, cross 1/14, hook 7/8, uppercut 4/8
-- 놓친 펀치는 거의 모두 guard 로 예측. 정면에서는 jab·cross 가 카메라 쪽(깊이)으로 뻗어 2D 로 잘 안 보이고, 깊이 z 는 부정확하다.
-  데모(콤비)는 펀치 28/44 가 jab·cross 이고 0.3~0.5초 간격으로 이어져 1초 창 안에서 묻힌다
+| 맞힌 펀치 (E12) | 테스트 (정면) | 정면 데모 | 45° 데모 |
+|---|---|---|---|
+| jab | 5/15 | 0/14 | **10/11** |
+| cross | 0/13 | 1/14 | 4/11 |
+| hook | 15/18 | 7/8 | 1/6 |
+| uppercut | 10/18 | 4/8 | 5/12 |
+
+- 놓친 펀치는 거의 모두 guard 로 예측. 정면에서는 jab 이 카메라 쪽(깊이)으로 뻗어 2D 로 거의 안 보이고, 깊이 z 는 부정확하다.
+  손목이 가드에서 벗어난 거리(÷어깨 폭) 중앙값: 내 정면 jab 0.31~0.40, 학습 YouTube 정면 jab 1.20 → 45° 로 찍으니 0.99 이고 jab 10/11
+- 대신 45° 에서는 hook 이 jab 으로 (1/6). k-fold 에서도 45° hook recall 0.14 → 각도마다 잘 보이는 펀치가 다르다
+- 45° 데모는 중간에 순서표와 다르게 친 부분(5-6 반복, 1-2-3 생략)이 있어 0.1초 간격 프레임을 보고 실제 친 대로 라벨 (40펀치)
 - 창 정확도 0.76 은 guard 창(recall 1.00)이 대부분이라 높게 나온다 → 펀치 단위 정확도를 같이 본다
 - 라벨: 잽 클립은 정면 신호가 약해 검출 기준을 낮춰(`--peak-height 0.22 --peak-prominence 0.12`) 다시 찾고 1개를 직접 추가.
-  데모는 순서표 초안을 0.25초 간격 프레임으로 확인해 고침. 손뼉 4개는 자동 기준에 안 걸려 `find_clips.py --claps` 로 직접 지정
+  데모는 순서표 초안을 프레임으로 확인해 고침 (정면 0.25초, 45° 0.1초 간격). 손뼉 4개는 자동 기준에 안 걸려 `find_clips.py --claps` 로 직접 지정
 - 펀치 단위 채점에서 'other'(펀치 아닌 손짓) 구간을 빼도록 p4 를 고침 (전에는 guard 정답으로 세어 테스트 68개·데모 57개로 채점됨)
 
 ## 데이터
 
 - `data/sources.csv`: 영상별 메타데이터 `video_id, file, url, class, person, stance, view, place, date, split, t_start, t_end, note`
   - `split`: `trainval`(학습·검증) / `test`(학습에 없는 사람·장소·날짜) / `demo`(콤비네이션 데모)
-  - `t_start, t_end`: YouTube 강습 영상에서 섀도복싱 구간만 쓸 때 (초)
+  - `t_start, t_end`: 영상에서 쓸 구간 (초). YouTube 강습의 섀도복싱 구간, 내 녹화의 클립 경계·데모 앞뒤 자르기
 - 학습·검증: YouTube 강습·섀도복싱 영상만 (영상마다 다른 사람, 출처 URL 기록)
-- 테스트: 본인을 집에서 직접 촬영 (2026-12-19, 정면 1조건 4클립 + 데모 1개). 학습에 없는 사람·장소·날짜라 독립적이다. 본인 영상은 학습에 넣지 않는다
+- 테스트: 본인을 집에서 직접 촬영 (2026-12-19, 정면 1조건 4클립 + 데모 2개: 정면·45°). 학습에 없는 사람·장소·날짜라 독립적이다. 본인 영상은 학습에 넣지 않는다
 - **사람 단위 분할**: 한 사람의 영상은 train / val / test 중 한 곳에만 들어간다 (p2 가 겹치면 오류로 멈춤).
 - 펀치 구간 라벨: p1_2 가 `data/annotations/<id>_auto.csv` 를 자동으로 만들고, 사람이 고친 `<id>.csv` 가 있으면 그것을 쓴다.
 
@@ -173,6 +188,7 @@ tools/     screen_candidates.py  YouTube 후보 영상에서 쓸 구간 자동 �
            find_clips.py         내 녹화에서 손뼉으로 클립 경계 찾기 → sources.csv
            make_demo_gt.py       데모 콤비네이션 순서표와 검출 펀치를 맞춰 정답 초안
            run_test_demo.py      테스트·데모 영상 처리와 평가를 명령 두 번으로 (prep / eval)
+           join_demos.py         데모 두 개(정면·45°)를 제목 카드와 이어 붙여 제출용 H.264 MP4 로
            strip_audio.py        mp4 의 소리 트랙만 지움 (화면은 바이트 그대로)
            blur_faces.py         보여 주기용 얼굴 흐림 사본 (_blur.mp4, 키포인트는 원본에서)
            analyze_failures.py   k-fold 검증 예측으로 실패 분석 → results/failure_analysis/

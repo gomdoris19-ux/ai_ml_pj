@@ -226,7 +226,8 @@ def render_overlay(out_path, video_path, raw, times, gt, pred, frame_prob, label
                 break
             frame = np.zeros((H, W, 3), np.uint8)
             t = raw["times"][idx]
-        if raw["times"].size and (t < raw["times"][0] - 0.5 or t > raw["times"][-1] + 0.5):
+        # p1 의 t_start·t_end 밖(키포인트를 뽑지 않은 프레임)은 그리지 않음 (반 프레임 여유)
+        if raw["times"].size and (t < raw["times"][0] - 0.5 / fps or t > raw["times"][-1] + 0.5 / fps):
             continue
         frame = cv2.resize(frame, (out_w, out_h)) if scale != 1.0 else frame
 
